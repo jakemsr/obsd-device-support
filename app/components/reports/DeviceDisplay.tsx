@@ -8,7 +8,7 @@ interface DeviceDisplayProps {
 
 const DeviceDisplay = ({ device, matchedDevices }: DeviceDisplayProps) => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 items-start">
       <div className="grid grid-cols-3">
         <div className="font-bold">
           Bus:
