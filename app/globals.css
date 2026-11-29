@@ -48,7 +48,7 @@ body {
     color: #171717;
     background: white;
     border: 2px solid rgb(209 213 219);
-    border-radius: 0.375rem;
-    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    padding: 2px 4px;
   }
 }
