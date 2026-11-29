@@ -113,10 +113,11 @@ const DeviceDisplay = ({ device, matchedDevices }: DeviceDisplayProps) => {
                   {matchedDevice.drivers.name}
                 </div>
 
-                <div className="col-span-3 font-bold">
+                {matchedDevice.issues.length > 0 && (
+                  <>
+                <div className="col-span-3 font-bold mt-2">
                   Issues:
                 </div>
-                {matchedDevice.issues.length > 0 ? (
                   <div className="col-span-3">
                     {matchedDevice.issues.map(issue => (
                       <div className="px-4 mb-2" key={issue.id}>
@@ -124,16 +125,14 @@ const DeviceDisplay = ({ device, matchedDevices }: DeviceDisplayProps) => {
                       </div>
                     ))}
                   </div>
-                ) : (
-                <div className="px-4 mb-2 col-span-3">
-                  No known issues
-                </div>
+                  </>
                 )}
 
-                <div className="col-span-3 font-bold">
+                {matchedDevice.other_device_names.length > 0 && (
+                  <>
+                <div className="col-span-3 font-bold mt-2">
                   Other Device Names:
                 </div>
-                {matchedDevice.other_device_names.length > 0 ? (
                   <div className="col-span-3">
                     {matchedDevice.other_device_names.map(name => (
                       <div className="px-4 mb-2" key={name.id}>
@@ -141,10 +140,7 @@ const DeviceDisplay = ({ device, matchedDevices }: DeviceDisplayProps) => {
                       </div>
                     ))}
                   </div>
-                ) : (
-                  <div className="px-4 mb-2 col-span-3">
-                    No other device names
-                  </div>
+                  </>
                 )}
 
               </div>
