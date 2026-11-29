@@ -21,7 +21,7 @@ const ShowReportDevices = async ({ report }: ShowReportDevicesProps) => {
             </div>
             {report.reported_devices.map((device, index) => (
               <div
-                className="px-4 mt-1"
+                className="px-4 mt-2"
                 key={index}
               >
                 <div className="font-bold">
