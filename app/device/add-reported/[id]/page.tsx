@@ -1,20 +1,23 @@
 import prisma from "@/lib/prisma";
+import AddReportedDevice from "@/app/components/device/AddReportedDevice";
+import { Suspense } from "react";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> } ) {
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  const device = await prisma.reported_devices.findFirst({
+  const devicePromise = prisma.reported_devices.findFirst({
     where: { id: BigInt(id) }
   });
-
-  if (!device) return <div>Device not found</div>
 
   return (
     <div className="px-4">
       <h1 className="font-bold text-2xl text-center">
         Add reported device
       </h1>
-      <div>Device info: {device.reported_vendor} {device.reported_product}</div>
+      <Suspense fallback="Loading...">
+        <AddReportedDevice reportedDevicePromise={devicePromise} />
+      </Suspense>
     </div>
   )
 }
