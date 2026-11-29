@@ -7,8 +7,6 @@ generator client {
 datasource db {
   provider = "postgresql"
   schemas  = ["better_auth", "public"]
-  url      = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
 }
 
 model devices {
