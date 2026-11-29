@@ -566,14 +566,6 @@ export type report_sourcesUpdateManyWithoutReport_sourcesNestedInput = {
   deleteMany?: Prisma.report_sourcesScalarWhereInput | Prisma.report_sourcesScalarWhereInput[]
 }
 
-export type NullableBigIntFieldUpdateOperationsInput = {
-  set?: bigint | number | null
-  increment?: bigint | number
-  decrement?: bigint | number
-  multiply?: bigint | number
-  divide?: bigint | number
-}
-
 export type report_sourcesUncheckedUpdateManyWithoutReport_sourcesNestedInput = {
   create?: Prisma.XOR<Prisma.report_sourcesCreateWithoutReport_sourcesInput, Prisma.report_sourcesUncheckedCreateWithoutReport_sourcesInput> | Prisma.report_sourcesCreateWithoutReport_sourcesInput[] | Prisma.report_sourcesUncheckedCreateWithoutReport_sourcesInput[]
   connectOrCreate?: Prisma.report_sourcesCreateOrConnectWithoutReport_sourcesInput | Prisma.report_sourcesCreateOrConnectWithoutReport_sourcesInput[]

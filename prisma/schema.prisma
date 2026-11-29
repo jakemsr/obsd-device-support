@@ -16,11 +16,11 @@ model devices {
   bus                String
   devs_name          String
   product_id         String
-  driver_id          BigInt
+  driver_id          BigInt?
   support_status     support_type         @default(unknown)
   created_at         DateTime             @default(now()) @db.Timestamptz(6)
   updated_at         DateTime             @updatedAt @db.Timestamptz(6)
-  drivers            drivers              @relation(fields: [driver_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  drivers            drivers?             @relation(fields: [driver_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   vendors            vendors              @relation(fields: [vendor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   issues             issues[]
   other_device_names other_device_names[]
@@ -294,7 +294,6 @@ model Account {
   updatedAt             DateTime  @updatedAt
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([accountId], map: "account_accountId_uidx")
   @@index([userId])
   @@map("account")
   @@schema("better_auth")

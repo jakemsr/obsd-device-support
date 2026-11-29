@@ -224,7 +224,7 @@ export type DevicesGroupByOutputType = {
   bus: string
   devs_name: string
   product_id: string
-  driver_id: bigint
+  driver_id: bigint | null
   support_status: $Enums.support_type
   created_at: Date
   updated_at: Date
@@ -260,11 +260,11 @@ export type devicesWhereInput = {
   bus?: Prisma.StringFilter<"devices"> | string
   devs_name?: Prisma.StringFilter<"devices"> | string
   product_id?: Prisma.StringFilter<"devices"> | string
-  driver_id?: Prisma.BigIntFilter<"devices"> | bigint | number
+  driver_id?: Prisma.BigIntNullableFilter<"devices"> | bigint | number | null
   support_status?: Prisma.Enumsupport_typeFilter<"devices"> | $Enums.support_type
   created_at?: Prisma.DateTimeFilter<"devices"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"devices"> | Date | string
-  drivers?: Prisma.XOR<Prisma.DriversScalarRelationFilter, Prisma.driversWhereInput>
+  drivers?: Prisma.XOR<Prisma.DriversNullableScalarRelationFilter, Prisma.driversWhereInput> | null
   vendors?: Prisma.XOR<Prisma.VendorsScalarRelationFilter, Prisma.vendorsWhereInput>
   issues?: Prisma.IssuesListRelationFilter
   other_device_names?: Prisma.Other_device_namesListRelationFilter
@@ -277,7 +277,7 @@ export type devicesOrderByWithRelationInput = {
   bus?: Prisma.SortOrder
   devs_name?: Prisma.SortOrder
   product_id?: Prisma.SortOrder
-  driver_id?: Prisma.SortOrder
+  driver_id?: Prisma.SortOrderInput | Prisma.SortOrder
   support_status?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -297,11 +297,11 @@ export type devicesWhereUniqueInput = Prisma.AtLeast<{
   bus?: Prisma.StringFilter<"devices"> | string
   devs_name?: Prisma.StringFilter<"devices"> | string
   product_id?: Prisma.StringFilter<"devices"> | string
-  driver_id?: Prisma.BigIntFilter<"devices"> | bigint | number
+  driver_id?: Prisma.BigIntNullableFilter<"devices"> | bigint | number | null
   support_status?: Prisma.Enumsupport_typeFilter<"devices"> | $Enums.support_type
   created_at?: Prisma.DateTimeFilter<"devices"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"devices"> | Date | string
-  drivers?: Prisma.XOR<Prisma.DriversScalarRelationFilter, Prisma.driversWhereInput>
+  drivers?: Prisma.XOR<Prisma.DriversNullableScalarRelationFilter, Prisma.driversWhereInput> | null
   vendors?: Prisma.XOR<Prisma.VendorsScalarRelationFilter, Prisma.vendorsWhereInput>
   issues?: Prisma.IssuesListRelationFilter
   other_device_names?: Prisma.Other_device_namesListRelationFilter
@@ -314,7 +314,7 @@ export type devicesOrderByWithAggregationInput = {
   bus?: Prisma.SortOrder
   devs_name?: Prisma.SortOrder
   product_id?: Prisma.SortOrder
-  driver_id?: Prisma.SortOrder
+  driver_id?: Prisma.SortOrderInput | Prisma.SortOrder
   support_status?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -335,7 +335,7 @@ export type devicesScalarWhereWithAggregatesInput = {
   bus?: Prisma.StringWithAggregatesFilter<"devices"> | string
   devs_name?: Prisma.StringWithAggregatesFilter<"devices"> | string
   product_id?: Prisma.StringWithAggregatesFilter<"devices"> | string
-  driver_id?: Prisma.BigIntWithAggregatesFilter<"devices"> | bigint | number
+  driver_id?: Prisma.BigIntNullableWithAggregatesFilter<"devices"> | bigint | number | null
   support_status?: Prisma.Enumsupport_typeWithAggregatesFilter<"devices"> | $Enums.support_type
   created_at?: Prisma.DateTimeWithAggregatesFilter<"devices"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"devices"> | Date | string
@@ -350,7 +350,7 @@ export type devicesCreateInput = {
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
-  drivers: Prisma.driversCreateNestedOneWithoutDevicesInput
+  drivers?: Prisma.driversCreateNestedOneWithoutDevicesInput
   vendors: Prisma.vendorsCreateNestedOneWithoutDevicesInput
   issues?: Prisma.issuesCreateNestedManyWithoutDevicesInput
   other_device_names?: Prisma.other_device_namesCreateNestedManyWithoutDevicesInput
@@ -363,7 +363,7 @@ export type devicesUncheckedCreateInput = {
   bus: string
   devs_name: string
   product_id: string
-  driver_id: bigint | number
+  driver_id?: bigint | number | null
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
@@ -380,7 +380,7 @@ export type devicesUpdateInput = {
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  drivers?: Prisma.driversUpdateOneRequiredWithoutDevicesNestedInput
+  drivers?: Prisma.driversUpdateOneWithoutDevicesNestedInput
   vendors?: Prisma.vendorsUpdateOneRequiredWithoutDevicesNestedInput
   issues?: Prisma.issuesUpdateManyWithoutDevicesNestedInput
   other_device_names?: Prisma.other_device_namesUpdateManyWithoutDevicesNestedInput
@@ -393,7 +393,7 @@ export type devicesUncheckedUpdateInput = {
   bus?: Prisma.StringFieldUpdateOperationsInput | string
   devs_name?: Prisma.StringFieldUpdateOperationsInput | string
   product_id?: Prisma.StringFieldUpdateOperationsInput | string
-  driver_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  driver_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -408,7 +408,7 @@ export type devicesCreateManyInput = {
   bus: string
   devs_name: string
   product_id: string
-  driver_id: bigint | number
+  driver_id?: bigint | number | null
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
@@ -432,7 +432,7 @@ export type devicesUncheckedUpdateManyInput = {
   bus?: Prisma.StringFieldUpdateOperationsInput | string
   devs_name?: Prisma.StringFieldUpdateOperationsInput | string
   product_id?: Prisma.StringFieldUpdateOperationsInput | string
-  driver_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  driver_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -522,6 +522,14 @@ export type Enumsupport_typeFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type NullableBigIntFieldUpdateOperationsInput = {
+  set?: bigint | number | null
+  increment?: bigint | number
+  decrement?: bigint | number
+  multiply?: bigint | number
+  divide?: bigint | number
 }
 
 export type devicesCreateNestedManyWithoutDriversInput = {
@@ -700,7 +708,7 @@ export type devicesScalarWhereInput = {
   bus?: Prisma.StringFilter<"devices"> | string
   devs_name?: Prisma.StringFilter<"devices"> | string
   product_id?: Prisma.StringFilter<"devices"> | string
-  driver_id?: Prisma.BigIntFilter<"devices"> | bigint | number
+  driver_id?: Prisma.BigIntNullableFilter<"devices"> | bigint | number | null
   support_status?: Prisma.Enumsupport_typeFilter<"devices"> | $Enums.support_type
   created_at?: Prisma.DateTimeFilter<"devices"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"devices"> | Date | string
@@ -715,7 +723,7 @@ export type devicesCreateWithoutIssuesInput = {
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
-  drivers: Prisma.driversCreateNestedOneWithoutDevicesInput
+  drivers?: Prisma.driversCreateNestedOneWithoutDevicesInput
   vendors: Prisma.vendorsCreateNestedOneWithoutDevicesInput
   other_device_names?: Prisma.other_device_namesCreateNestedManyWithoutDevicesInput
 }
@@ -727,7 +735,7 @@ export type devicesUncheckedCreateWithoutIssuesInput = {
   bus: string
   devs_name: string
   product_id: string
-  driver_id: bigint | number
+  driver_id?: bigint | number | null
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
@@ -759,7 +767,7 @@ export type devicesUpdateWithoutIssuesInput = {
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  drivers?: Prisma.driversUpdateOneRequiredWithoutDevicesNestedInput
+  drivers?: Prisma.driversUpdateOneWithoutDevicesNestedInput
   vendors?: Prisma.vendorsUpdateOneRequiredWithoutDevicesNestedInput
   other_device_names?: Prisma.other_device_namesUpdateManyWithoutDevicesNestedInput
 }
@@ -771,7 +779,7 @@ export type devicesUncheckedUpdateWithoutIssuesInput = {
   bus?: Prisma.StringFieldUpdateOperationsInput | string
   devs_name?: Prisma.StringFieldUpdateOperationsInput | string
   product_id?: Prisma.StringFieldUpdateOperationsInput | string
-  driver_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  driver_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -787,7 +795,7 @@ export type devicesCreateWithoutVendorsInput = {
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
-  drivers: Prisma.driversCreateNestedOneWithoutDevicesInput
+  drivers?: Prisma.driversCreateNestedOneWithoutDevicesInput
   issues?: Prisma.issuesCreateNestedManyWithoutDevicesInput
   other_device_names?: Prisma.other_device_namesCreateNestedManyWithoutDevicesInput
 }
@@ -798,7 +806,7 @@ export type devicesUncheckedCreateWithoutVendorsInput = {
   bus: string
   devs_name: string
   product_id: string
-  driver_id: bigint | number
+  driver_id?: bigint | number | null
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
@@ -841,7 +849,7 @@ export type devicesCreateWithoutOther_device_namesInput = {
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
-  drivers: Prisma.driversCreateNestedOneWithoutDevicesInput
+  drivers?: Prisma.driversCreateNestedOneWithoutDevicesInput
   vendors: Prisma.vendorsCreateNestedOneWithoutDevicesInput
   issues?: Prisma.issuesCreateNestedManyWithoutDevicesInput
 }
@@ -853,7 +861,7 @@ export type devicesUncheckedCreateWithoutOther_device_namesInput = {
   bus: string
   devs_name: string
   product_id: string
-  driver_id: bigint | number
+  driver_id?: bigint | number | null
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
@@ -885,7 +893,7 @@ export type devicesUpdateWithoutOther_device_namesInput = {
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  drivers?: Prisma.driversUpdateOneRequiredWithoutDevicesNestedInput
+  drivers?: Prisma.driversUpdateOneWithoutDevicesNestedInput
   vendors?: Prisma.vendorsUpdateOneRequiredWithoutDevicesNestedInput
   issues?: Prisma.issuesUpdateManyWithoutDevicesNestedInput
 }
@@ -897,7 +905,7 @@ export type devicesUncheckedUpdateWithoutOther_device_namesInput = {
   bus?: Prisma.StringFieldUpdateOperationsInput | string
   devs_name?: Prisma.StringFieldUpdateOperationsInput | string
   product_id?: Prisma.StringFieldUpdateOperationsInput | string
-  driver_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  driver_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -962,7 +970,7 @@ export type devicesCreateManyVendorsInput = {
   bus: string
   devs_name: string
   product_id: string
-  driver_id: bigint | number
+  driver_id?: bigint | number | null
   support_status?: $Enums.support_type
   created_at?: Date | string
   updated_at?: Date | string
@@ -977,7 +985,7 @@ export type devicesUpdateWithoutVendorsInput = {
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  drivers?: Prisma.driversUpdateOneRequiredWithoutDevicesNestedInput
+  drivers?: Prisma.driversUpdateOneWithoutDevicesNestedInput
   issues?: Prisma.issuesUpdateManyWithoutDevicesNestedInput
   other_device_names?: Prisma.other_device_namesUpdateManyWithoutDevicesNestedInput
 }
@@ -988,7 +996,7 @@ export type devicesUncheckedUpdateWithoutVendorsInput = {
   bus?: Prisma.StringFieldUpdateOperationsInput | string
   devs_name?: Prisma.StringFieldUpdateOperationsInput | string
   product_id?: Prisma.StringFieldUpdateOperationsInput | string
-  driver_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  driver_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1002,7 +1010,7 @@ export type devicesUncheckedUpdateManyWithoutVendorsInput = {
   bus?: Prisma.StringFieldUpdateOperationsInput | string
   devs_name?: Prisma.StringFieldUpdateOperationsInput | string
   product_id?: Prisma.StringFieldUpdateOperationsInput | string
-  driver_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  driver_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   support_status?: Prisma.Enumsupport_typeFieldUpdateOperationsInput | $Enums.support_type
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1059,7 +1067,7 @@ export type devicesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   support_status?: boolean
   created_at?: boolean
   updated_at?: boolean
-  drivers?: boolean | Prisma.driversDefaultArgs<ExtArgs>
+  drivers?: boolean | Prisma.devices$driversArgs<ExtArgs>
   vendors?: boolean | Prisma.vendorsDefaultArgs<ExtArgs>
   issues?: boolean | Prisma.devices$issuesArgs<ExtArgs>
   other_device_names?: boolean | Prisma.devices$other_device_namesArgs<ExtArgs>
@@ -1077,7 +1085,7 @@ export type devicesSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   support_status?: boolean
   created_at?: boolean
   updated_at?: boolean
-  drivers?: boolean | Prisma.driversDefaultArgs<ExtArgs>
+  drivers?: boolean | Prisma.devices$driversArgs<ExtArgs>
   vendors?: boolean | Prisma.vendorsDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["devices"]>
 
@@ -1092,7 +1100,7 @@ export type devicesSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   support_status?: boolean
   created_at?: boolean
   updated_at?: boolean
-  drivers?: boolean | Prisma.driversDefaultArgs<ExtArgs>
+  drivers?: boolean | Prisma.devices$driversArgs<ExtArgs>
   vendors?: boolean | Prisma.vendorsDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["devices"]>
 
@@ -1111,25 +1119,25 @@ export type devicesSelectScalar = {
 
 export type devicesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "vendor_id" | "name" | "bus" | "devs_name" | "product_id" | "driver_id" | "support_status" | "created_at" | "updated_at", ExtArgs["result"]["devices"]>
 export type devicesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  drivers?: boolean | Prisma.driversDefaultArgs<ExtArgs>
+  drivers?: boolean | Prisma.devices$driversArgs<ExtArgs>
   vendors?: boolean | Prisma.vendorsDefaultArgs<ExtArgs>
   issues?: boolean | Prisma.devices$issuesArgs<ExtArgs>
   other_device_names?: boolean | Prisma.devices$other_device_namesArgs<ExtArgs>
   _count?: boolean | Prisma.DevicesCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type devicesIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  drivers?: boolean | Prisma.driversDefaultArgs<ExtArgs>
+  drivers?: boolean | Prisma.devices$driversArgs<ExtArgs>
   vendors?: boolean | Prisma.vendorsDefaultArgs<ExtArgs>
 }
 export type devicesIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  drivers?: boolean | Prisma.driversDefaultArgs<ExtArgs>
+  drivers?: boolean | Prisma.devices$driversArgs<ExtArgs>
   vendors?: boolean | Prisma.vendorsDefaultArgs<ExtArgs>
 }
 
 export type $devicesPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "devices"
   objects: {
-    drivers: Prisma.$driversPayload<ExtArgs>
+    drivers: Prisma.$driversPayload<ExtArgs> | null
     vendors: Prisma.$vendorsPayload<ExtArgs>
     issues: Prisma.$issuesPayload<ExtArgs>[]
     other_device_names: Prisma.$other_device_namesPayload<ExtArgs>[]
@@ -1141,7 +1149,7 @@ export type $devicesPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     bus: string
     devs_name: string
     product_id: string
-    driver_id: bigint
+    driver_id: bigint | null
     support_status: $Enums.support_type
     created_at: Date
     updated_at: Date
@@ -1539,7 +1547,7 @@ readonly fields: devicesFieldRefs;
  */
 export interface Prisma__devicesClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  drivers<T extends Prisma.driversDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.driversDefaultArgs<ExtArgs>>): Prisma.Prisma__driversClient<runtime.Types.Result.GetResult<Prisma.$driversPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  drivers<T extends Prisma.devices$driversArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.devices$driversArgs<ExtArgs>>): Prisma.Prisma__driversClient<runtime.Types.Result.GetResult<Prisma.$driversPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   vendors<T extends Prisma.vendorsDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.vendorsDefaultArgs<ExtArgs>>): Prisma.Prisma__vendorsClient<runtime.Types.Result.GetResult<Prisma.$vendorsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   issues<T extends Prisma.devices$issuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.devices$issuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$issuesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   other_device_names<T extends Prisma.devices$other_device_namesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.devices$other_device_namesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$other_device_namesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1980,6 +1988,25 @@ export type devicesDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many devices to delete.
    */
   limit?: number
+}
+
+/**
+ * devices.drivers
+ */
+export type devices$driversArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the drivers
+   */
+  select?: Prisma.driversSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the drivers
+   */
+  omit?: Prisma.driversOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.driversInclude<ExtArgs> | null
+  where?: Prisma.driversWhereInput
 }
 
 /**
