@@ -37,7 +37,7 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
           {showReviews.map((review, index) => (
             <div
               key={review.id}
-              className="grid grid-cols-3"
+              className="grid grid-cols-3 mt-2"
             >
               <div className="font-bold col-span-3">
                 Review #{index + 1}
