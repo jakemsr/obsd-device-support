@@ -110,7 +110,7 @@ const DeviceDisplay = ({ device, matchedDevices }: DeviceDisplayProps) => {
                   Driver:
                 </div>
                 <div className="col-span-2">
-                  {matchedDevice.drivers.name}
+                  {matchedDevice.drivers?.name ?? ""}
                 </div>
 
                 {matchedDevice.issues.length > 0 && (

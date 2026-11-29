@@ -54,7 +54,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
       id: device.id,
       name: canonicalName,
       bus: device.bus,
-      devType: device.drivers.dev_type,
+      devType: device.drivers?.dev_type ?? "unknown",
       vid: device.bus === "USB" ? device.vendors.usb_id || "" : device.vendors.pci_id || "",
       pid: device.product_id,
     };
@@ -63,7 +63,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
         name: `${otherName.vendor_name !== "" ? otherName.vendor_name + " ": ""}${otherName.device_name}`,
         id: device.id,
         bus: device.bus,
-        devType: device.drivers.dev_type,
+        devType: device.drivers?.dev_type ?? "unknown",
         vid: device.bus === "USB" ? device.vendors.usb_id || "" : device.vendors.pci_id || "",
         pid: device.product_id,
       }));
@@ -79,7 +79,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
         : [{ ...canonicalEntry, name: canonicalName }];
   });
 
-  const devTypeFilters = [...new Set(devices.map((device) => device.drivers.dev_type))]
+  const devTypeFilters = [...new Set(devices.map((device) => device.drivers?.dev_type ?? "unknown"))]
     .sort((a, b) => a.localeCompare(b))
     .map((filter, index) => ({ id: index, name: filter }));
 

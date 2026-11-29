@@ -70,6 +70,7 @@ export default async function DeviceCard({ id }: { id: string }) {
           Driver:
         </div>
         <div className="col-span-2">
+          {device.drivers ? (
           <Link
             href={`https://man.openbsd.org/${device.drivers?.name}.4`}
             target="_blank"
@@ -93,6 +94,7 @@ export default async function DeviceCard({ id }: { id: string }) {
               />
             </svg>
           </Link>
+          ) : (<span className="text-error">None</span>)}
         </div>
       </div>
 

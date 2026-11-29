@@ -424,7 +424,7 @@ const EditDeviceDisplay = ({ report, device, matchedDevices }: EditDeviceDisplay
                   Driver:
                 </div>
                 <div className="col-span-2">
-                 {matchedDevice.drivers.name}
+                 {matchedDevice.drivers?.name ?? ""}
                 </div>
 
                 <div className="font-bold col-span-3">

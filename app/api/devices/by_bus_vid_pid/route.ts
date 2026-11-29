@@ -58,7 +58,7 @@ export async function GET(request: Request) {
 		matches: devices.map((device) => ({
 			vendor: device.vendors.name ?? "",
 			device: device.name,
-			driver: device.drivers.name,
+			driver: device.drivers?.name ?? "",
 			support_status: device.support_status,
 			other_names: device.other_device_names.map((otherName) => ({
 				vendor: otherName.vendor_name,

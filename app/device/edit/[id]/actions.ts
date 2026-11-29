@@ -100,7 +100,7 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
       where: { id: BigInt(deviceId) },
       data: {
         support_status: validSupportStatus,
-        driver_id: BigInt(driverId),
+        driver_id: driverId === "0" ? null : BigInt(driverId),
       },
     });
     for (const issue of issues) {

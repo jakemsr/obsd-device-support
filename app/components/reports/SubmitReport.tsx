@@ -85,7 +85,7 @@ const SubmitReport = ({ userIdPromise, devicePromise }: SubmitReportProps) => {
     product_id: device?.product_id ?? '',
     reported_vendor: device?.vendors?.name ?? '',
     reported_product: device?.name ?? '',
-    reported_driver: device?.drivers.name ?? '',
+    reported_driver: device?.drivers?.name ?? '',
     support_status: device?.support_status ?? ''
   };
 
