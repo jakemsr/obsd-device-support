@@ -157,15 +157,15 @@ export async function reportSubmission(formData: FormData): Promise<ActionResult
         }
       });
     }
+
+    return {
+      ok: true,
+      data: "Report submitted successfully: " + report.id
+    };
   } catch {
     return {
       ok: false,
       error: "An error occurred while submitting report"
     };
   }
-
-  return {
-    ok: true,
-    data: "Report submitted successfully"
-  };
 }
