@@ -17,7 +17,6 @@ const EditDevice = ({ devicePromise, driverListPromise }: EditDeviceProps) => {
 
   const device = use(devicePromise);
   const driverList = use(driverListPromise);
-  driverList.push({ id: BigInt(0), name: "None" });
 
   interface valueField {
     value: string;
@@ -124,9 +123,10 @@ const EditDevice = ({ devicePromise, driverListPromise }: EditDeviceProps) => {
         Driver:
       </div>
       <div className="col-span-2">
-        <select name="driver_id" defaultValue={String(device.drivers?.id ?? 0)}>
-          {driverList.map(driver => (
-            <option key={String(driver.id)} value={String(driver.id)}>
+        <select name="driver_id" defaultValue={String(device.drivers?.id ?? "")}>
+          <option value="">None</option>
+          {driverList.map((driver, index) => (
+            <option key={index} value={String(driver.id)}>
               {driver.name}
             </option>
           ))}

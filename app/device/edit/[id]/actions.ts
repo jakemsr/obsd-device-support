@@ -18,7 +18,7 @@ const numericId = requiredString.pipe(z.string().regex(/^\d+$/, "Expected a nume
 const updateDeviceSchema = z.object({
   device_id: numericId,
   support_status: z.enum(support_type),
-  driver_id: numericId,
+  driver_id: z.union([z.literal(""), numericId]),
   issues_count: countSchema,
   added_issues_count: countSchema,
   other_device_names_count: countSchema,
@@ -99,7 +99,7 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
       where: { id: BigInt(device_id) },
       data: {
         support_status,
-        driver_id: driver_id === "0" ? null : BigInt(driver_id),
+        driver_id: driver_id === "" || driver_id === "0" ? null : BigInt(driver_id),
       },
     });
     for (const issue of issues) {
