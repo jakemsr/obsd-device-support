@@ -1,13 +1,23 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import BackToSearch from "@/app/components/device/BackToSearch";
 import DeviceCard from "@/app/components/device/DeviceCard";
 import { LinkButton } from "@/app/components/Button";
 import { getCurrentUser } from "@/lib/check-user-auth";
 
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ fromSearch?: string | string[] }>;
+}) {
   const { id } = await params;
 
+  const { fromSearch } = await searchParams;
+  const query = typeof fromSearch === "string" ? new URLSearchParams(fromSearch).toString() : "";
+  const searchHref = query ? `/search?${query}` : "/search";
   const currentUser = await getCurrentUser();
 
   return (
@@ -17,6 +27,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           Device {id}
         </h1>
       </div>
+      <BackToSearch href={searchHref} />
       <Suspense fallback={<div>Loading device information...</div>}>
         <DeviceCard id={id} />
       </Suspense>

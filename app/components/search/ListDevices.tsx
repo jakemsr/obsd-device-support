@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import DeviceListEntry from "@/app/components/search/DeviceListEntry";
 import type { DeviceListEntryProps, FullDeviceInfo } from "@/lib/local-types";
 
@@ -16,6 +17,8 @@ interface ListDevicesProps {
 }
 
 export default function ListDevices({ devices, search }: ListDevicesProps) {
+  const searchParams = useSearchParams();
+  const returnQuery = new URLSearchParams({ fromSearch: searchParams.toString() });
 
   const handleCheckboxChange = (id: number, mode: FilterType) => {
     let setter: React.Dispatch<React.SetStateAction<number[]>> = () => [];
@@ -179,7 +182,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
           {sortedDeviceListEntries.map((info, index) => (
             <Link
               key={index}
-              href={`/device/${info.id}`}
+              href={`/device/${info.id}?${returnQuery}`}
               className="no-underline text-inherit"
             >
               <DeviceListEntry {...info} />
