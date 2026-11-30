@@ -1,6 +1,7 @@
 'use client'
 
 import { use, useState, ChangeEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { source_type, support_type } from '@/app/generated/prisma/enums'
 import { Button, LoadingSpinner } from '@/app/components/Button';
@@ -18,7 +19,9 @@ const SubmitReport = ({ userIdPromise, devicePromise }: SubmitReportProps) => {
   const userId = use(userIdPromise);
 
   const device = use(devicePromise);
-  
+
+  const router = useRouter();
+
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [showUrlField, setShowUrlField] = useState<boolean>(false);
 
@@ -73,6 +76,8 @@ const SubmitReport = ({ userIdPromise, devicePromise }: SubmitReportProps) => {
     const result = await reportSubmission(formData);
     if (result.ok) {
       toast.success(result.data);
+      const reportId = result.data.split(": ")[1];
+      router.push(`/reports/${reportId}`);
     } else {
       toast.error(result.error);
     }
