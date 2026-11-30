@@ -95,3 +95,15 @@ export async function getMatchedDevices(
 
   return matchMap;
 }
+
+export async function getReportUserId(reportId: bigint): Promise<ActionResult<string>> {
+  try {
+    const result = await prisma.reports.findUnique({
+      where: { id: reportId },
+      select: { user_id: true }
+    });
+    return { ok: true, data: result?.user_id ?? "" };
+  } catch {
+    return { ok: false, error: "Error fetching user" };
+  }
+}

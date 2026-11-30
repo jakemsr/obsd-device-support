@@ -1,5 +1,6 @@
 import type { AuthSession, ReportReview } from "@/lib/local-types";
 import StartReviewButton from '@/app/components/report-reviews/StartReviewButton';
+import { getReportUserId } from '@/app/reports/[id]/actions';
 import { LinkButton } from '@/app/components/Button';
 import { roles } from '@/app/generated/prisma/enums';
 import Link from 'next/link';
@@ -21,9 +22,16 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
 
   const userId = session?.user?.id ?? '';
 
+  let reportUserId = '';
+  const result = await getReportUserId(reportId);
+  if (result.ok) {
+    reportUserId = result.data;
+  }
+
   const addReview = userId !== '' &&
     !editingReviewId &&
     session?.user.role === roles.editor &&
+    userId !== reportUserId &&   // can't review own report
     reviews.every(review => review.reviewer.id !== userId);
 
   return (
