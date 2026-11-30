@@ -5,11 +5,32 @@ import { support_type } from "@/app/generated/prisma/browser";
 import { ActionResult } from "@/lib/local-types";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/check-user-auth";
+import { countSchema, formatFieldName, requiredString } from "@/lib/zod-helpers";
+import { z } from "zod";
 
 type DriverListEntry = {
   id: bigint;
   name: string;
 }
+
+const numericId = requiredString.pipe(z.string().regex(/^\d+$/, "Expected a numeric ID"));
+
+const updateDeviceSchema = z.object({
+  device_id: numericId,
+  support_status: z.enum(support_type),
+  driver_id: numericId,
+  issues_count: countSchema,
+  added_issues_count: countSchema,
+  other_device_names_count: countSchema,
+  added_other_device_name_count: countSchema,
+});
+
+const entriesSchema = z.object({
+  issues: z.array(z.object({ id: numericId, text: z.string() })),
+  addedIssues: z.array(z.object({ text: z.string() })),
+  otherNames: z.array(z.object({ id: numericId, vendor: z.string(), product: z.string() })),
+  addedOtherNames: z.array(z.object({ vendor: z.string(), product: z.string() })),
+});
 
 async function getDriverList(): Promise<DriverListEntry[]> {
   const drivers = await prisma.drivers.findMany();
@@ -17,14 +38,6 @@ async function getDriverList(): Promise<DriverListEntry[]> {
 }
 
 async function updateDevice(data: FormData): Promise<ActionResult<string>> {
-  const deviceId = data.get("device_id") as string;
-  const supportStatus = data.get("support_status") as string;
-  const driverId = data.get("driver_id") as string;
-  const issuesCount = data.get("issues_count") as string;
-  const addedIssuesCount = data.get("added_issues_count") as string;
-  const otherNamesCount = data.get("other_device_names_count") as string;
-  const addedOtherNamesCount = data.get("added_other_device_name_count") as string;
-
   const currentUser = await getCurrentUser();
 
   if (!currentUser || currentUser.role !== "editor") {
@@ -34,73 +47,59 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
     }
   }
 
-  if (!deviceId || !supportStatus || !driverId ||
-    !issuesCount || !addedIssuesCount ||
-    !otherNamesCount || !addedOtherNamesCount) {
-    return {
-      ok: false,
-      error: "Missing fields"
-    }
+  const result = updateDeviceSchema.safeParse({
+    device_id: data.get("device_id"),
+    support_status: data.get("support_status"),
+    driver_id: data.get("driver_id"),
+    issues_count: data.get("issues_count"),
+    added_issues_count: data.get("added_issues_count"),
+    other_device_names_count: data.get("other_device_names_count"),
+    added_other_device_name_count: data.get("added_other_device_name_count"),
+  });
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
   }
 
-  type Issue = {
-    id: string;
-    text: string;
-  };
-
-  const issues: Issue[] = [];
-  for (let i = 0; i < Number(issuesCount); i++) {
-    const issueId = data.get(`issue_id_${i}`) as string;
-    const issueText = data.get(`issue_text_${i}`) as string;
-    issues.push({ id: issueId, text: issueText });
-  }
-  for (let i = 0; i < Number(addedIssuesCount); i++) {
-    const issueId = "";
-    const issueText = data.get(`added_issue_text_${i}`) as string;
-    issues.push({ id: issueId, text: issueText });
+  const { device_id, support_status, driver_id, issues_count, added_issues_count,
+    other_device_names_count, added_other_device_name_count } = result.data;
+  const fieldCount = Array.from(data.entries()).length;
+  if ([issues_count, added_issues_count, other_device_names_count, added_other_device_name_count]
+    .some(count => count > fieldCount)) {
+    return { ok: false, error: "Invalid form field counts" };
   }
 
-  type OtherName = {
-    id: string;
-    vendor: string;
-    product: string;
-  };
-
-  const otherNames: OtherName[] = [];
-  for (let i = 0; i < Number(otherNamesCount); i++) {
-    const otherNameId = data.get(`other_device_name_id_${i}`) as string;
-    const vendor = data.get(`other_device_name_vendor_text_${i}`) as string;
-    const product = data.get(`other_device_name_product_text_${i}`) as string;
-    otherNames.push({ id: otherNameId, vendor, product });
+  const entries = entriesSchema.safeParse({
+    issues: Array.from({ length: issues_count }, (_, i) => ({
+      id: data.get(`issue_id_${i}`),
+      text: data.get(`issue_text_${i}`),
+    })),
+    addedIssues: Array.from({ length: added_issues_count }, (_, i) => ({
+      text: data.get(`added_issue_text_${i}`),
+    })),
+    otherNames: Array.from({ length: other_device_names_count }, (_, i) => ({
+      id: data.get(`other_device_name_id_${i}`),
+      vendor: data.get(`other_device_name_vendor_text_${i}`),
+      product: data.get(`other_device_name_product_text_${i}`),
+    })),
+    addedOtherNames: Array.from({ length: added_other_device_name_count }, (_, i) => ({
+      vendor: data.get(`added_other_device_name_vendor_${i}`),
+      product: data.get(`added_other_device_name_product_${i}`),
+    })),
+  });
+  if (!entries.success) {
+    const issue = entries.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
   }
-  for (let i = 0; i < Number(addedOtherNamesCount); i++) {
-    const otherNameId = "";
-    const vendor = data.get(`added_other_device_name_vendor_${i}`) as string;
-    const product = data.get(`added_other_device_name_product_${i}`) as string;
-    otherNames.push({ id: otherNameId, vendor, product });
-  }
-
-  // validate support supportStatus as support_type
-  let validSupportStatus = undefined;
-  for (const status of Object.values(support_type)) {
-    if (status === supportStatus) {
-      validSupportStatus = status;
-      break;
-    }
-  }
-  if (!validSupportStatus) {
-    return {
-      ok: false,
-      error: "Invalid support status",
-    }
-  }
+  const issues = [...entries.data.issues, ...entries.data.addedIssues.map(issue => ({ id: "", ...issue }))];
+  const otherNames = [...entries.data.otherNames, ...entries.data.addedOtherNames.map(name => ({ id: "", ...name }))];
 
   try {
     await prisma.devices.update({
-      where: { id: BigInt(deviceId) },
+      where: { id: BigInt(device_id) },
       data: {
-        support_status: validSupportStatus,
-        driver_id: driverId === "0" ? null : BigInt(driverId),
+        support_status,
+        driver_id: driver_id === "0" ? null : BigInt(driver_id),
       },
     });
     for (const issue of issues) {
@@ -110,7 +109,7 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
           update: { description: issue.text },
           create: {
             description: issue.text,
-            dev_id: BigInt(deviceId)
+            dev_id: BigInt(device_id)
           }
         });
       } else if (issue.id) {
@@ -127,7 +126,7 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
           create: {
             vendor_name: otherName.vendor,
             device_name: otherName.product,
-            device_id: BigInt(deviceId)
+            device_id: BigInt(device_id)
           }
         });
       } else if (otherName.id) {
