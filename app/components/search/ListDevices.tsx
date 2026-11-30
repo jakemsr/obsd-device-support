@@ -142,7 +142,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
                       checked={devTypeFilterIds.includes(devType.id)}
                       onChange={() => handleCheckboxChange(devType.id, FilterType.DevType)}
                     />
-                    {devType.name}
+                    {" "}{devType.name}
                   </label>
                 </div>
               ))}
@@ -158,7 +158,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
                       checked={busFilterIds.includes(bus.id)}
                       onChange={() => handleCheckboxChange(bus.id, FilterType.Bus)}
                     />
-                    {bus.name}
+                    {" "}{bus.name}
                   </label>
                 </div>
               ))}
