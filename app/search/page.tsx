@@ -83,6 +83,7 @@ export default async function Search({
       <div className="text-center text-lg md:text-2xl font-bold mx-4 mt-4">
         Listing
         {bus && bus !== "" ? ` ${bus}` : ""}
+        {!bus && !devType ? " all" : ""}
         &nbsp;devices
         {devType && devType !== "" ? ` of type ${devType}` : ""}
         {search && search !== "" ? ` matching "${search}"` : ""}
