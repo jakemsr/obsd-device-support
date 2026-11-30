@@ -7,31 +7,188 @@ export default function Page() {
       <h1 className="text-center text-xl sm:text-2xl md:text-4xl font-bold font-sans">
         How this works
       </h1>
-      <h2 className="text-center text-lg sm:text-xl md:text-3xl font-bold font-sans mt-4">
+      <p>
+        The OpenBSD Device Support Database helps you check whether hardware
+        you own or are thinking of buying is supported by OpenBSD. Search using
+        the name you see on the device, its packaging, or a retailer’s listing.
+      </p>
+      <p>
+        A device may report a generic name, and products sold under different
+        names can share the same hardware identifiers. The database connects
+        known retail and rebranded product names to device records from the
+        OpenBSD source tree. Use the bus, vendor ID, and product ID to confirm
+        a match, and follow the driver manual link for support details.
+        If a device is missing from the database, it may still work with OpenBSD.
+      </p>
+      <p>
+        You can submit device information for editors to verify. The database
+        also provides an API for lookup by hardware identifiers. The companion
+        utility <code>hwinspect</code> uses it to look up hardware detected on a
+        running OpenBSD system.
+      </p>
+      <h2 id="searching-for-devices" className="text-center text-lg sm:text-xl md:text-3xl font-bold font-sans mt-4">
         Searching for devices
       </h2>
+      <ol className="list-decimal space-y-2 pl-6">
+        <li>
+          On the <Link href="/" className="text-link hover:underline">homepage</Link>,
+          enter part of a vendor or device name in <strong>Name</strong>. The search
+          also checks alternate names and ignores capitalization.
+        </li>
+        <li>
+          Optionally select a <strong>Bus</strong> (how the device connects, such as USB)
+          or a <strong>Type</strong> (what the device does). You can use either filter
+          on its own or combine them.
+        </li>
+        <li>
+          Select <strong>Search</strong>. Leave <strong>Name</strong> blank to browse
+          by bus or type. Leave all three fields blank to see all devices.
+        </li>
+      </ol>
       <p>
-        The search functionality allows users to search devices based on
-        vendor and/or device names. The search results will display a list of devices
-        that match the search terms. An empty search field will match all devices
-        in the database. Devices are listed in the search results in ascending order
-        by device name, then by vendor name, and finally by device ID.
+        A <strong>Quick Search</strong> link shows all devices of that type across
+        all buses.
+      </p>
+      <h2 id="search-results" className="text-center text-lg sm:text-xl md:text-3xl font-bold font-sans mt-4">
+        Reading and filtering search results
+      </h2>
+      <p>
+        The heading shows the search you ran, and the count shows how many rows
+        are currently visible. The list is sorted alphabetically by the displayed
+        name. You can <Link href="/search" className="text-link hover:underline">
+          browse the full list
+        </Link> to see these controls with every available bus and device type.
+      </p>
+      <ul className="list-disc space-y-2 pl-6">
+        <li>
+          <strong>Name</strong> shows the vendor and device name or an alternate
+          product name that matched your search. Multiple names can lead to the
+          same device record.
+        </li>
+        <li>
+          <strong>VID:PID</strong> shows the vendor ID followed by the product ID.
+          Compare both IDs and the bus with your hardware to confirm a match.
+        </li>
+        <li><strong>Bus</strong> shows how the device connects, such as PCI or USB.</li>
+        <li><strong>Device Type</strong> shows what the device does. For example, Ethernet devices appear under <code>network/wired</code>.</li>
+      </ul>
+      <p>
+        Select a row to open the device record and see its support status, known
+        issues, and other product names. When a driver is listed, its name links
+        to the OpenBSD manual page.
       </p>
       <p>
-        Users can filter devices based on bus (connection) and type (functionality).
-        The bus and type filters can be used in conjunction with the search field,
-        or independently.
-        With an empty search field, selecting only a bus will match all devices
-        that use that bus. With an empty search field, selecting only a
-        type will match all devices that have that type. With an empty search field,
-        selecting both a bus and a type will match all devices of that type
-        that use that bus.
+        The <strong>Filters</strong> panel lists the device types and buses
+        found in your search results. All checkboxes start selected. Uncheck
+        a value to hide its rows, or check it again to bring them back. You
+        can keep several values selected in each group. A row stays visible
+        when both its bus and its device type are selected. The list and
+        count update as you make changes.
       </p>
       <p>
-        The Quick Search links below the search fields return all
-        devices of that type, the same as selecting that type in the search form
-        with an empty search field and no bus selected.
+        If the page says <strong>No devices matched</strong>, reselect any
+        values you hid. To search outside the current results, return to the
+        homepage and change the original search fields.
       </p>
+      <h2 id="device-details" className="text-center text-lg sm:text-xl md:text-3xl font-bold font-sans mt-4">
+        Reading a device page
+      </h2>
+      <p>
+        For example, <Link href="/device/1885" className="text-link hover:underline">
+          the 3Com 3c450 listing
+        </Link> shows a PCI device with vendor ID <code>0x10b7</code> and
+        product ID <code>0x4500</code>. Its <strong>Driver</strong> link opens
+        the OpenBSD manual page for <code>xl</code>.
+      </p>
+      <h3 className="text-lg font-bold mt-2">Support Status</h3>
+      <p>The status summarizes what the database currently knows about OpenBSD support.</p>
+      <ul className="list-disc space-y-2 pl-6">
+        <li><strong>Supported</strong> means the device is listed as working with OpenBSD.</li>
+        <li><strong>Partially Supported</strong> means some device functions work, while others have limitations or are unsupported.</li>
+        <li><strong>Likely Supported</strong> means the available information suggests the device works, but support remains uncertain.</li>
+        <li><strong>Unsupported</strong> means the device is listed as unsupported by OpenBSD.</li>
+        <li><strong>Unknown</strong> means the database has too little information to judge support.</li>
+      </ul>
+      <h3 className="text-lg font-bold mt-2">Known Issues</h3>
+      <p>
+        This section shows issues users reported through this website that
+        have been added to the device record. <strong>No known issues</strong>{" "}
+        means the record has no such reports listed. For limitations documented
+        by OpenBSD, follow the <strong>Driver</strong> link to the manual page.
+      </p>
+      <h3 className="text-lg font-bold mt-2">Products using this VID/PID</h3>
+      <p>
+        This section lists other products known to use the same vendor ID and
+        product ID on the same bus. These can include retail or rebranded
+        products sold under a different name. <strong>No known other names</strong>{" "}
+        means the database currently has no alternate product names for this record.
+      </p>
+      <h2 id="creating-an-account" className="text-center text-lg sm:text-xl md:text-3xl font-bold font-sans mt-4">
+        Creating an account
+      </h2>
+      <p>
+        You can search and browse the database without signing in. Create an
+        account to submit reports about how devices work with OpenBSD.
+      </p>
+      <ol className="list-decimal space-y-2 pl-6">
+        <li>
+          Select <strong>Login</strong> at the top of the page, then select
+          {" "}<strong>Don&apos;t have an account? Sign Up</strong>.
+        </li>
+        <li>
+          Enter your first name, last name, email address, and password,
+          then select <strong>Sign Up</strong>.
+        </li>
+        <li>
+          Open the verification email and follow its link to verify
+          your address. You can then sign in with your email and password.
+        </li>
+      </ol>
+      <p>You can also select <strong>Sign In with GitHub</strong> in the login dialog.</p>
+      <h3 className="text-lg font-bold mt-2" id="report">What you can report</h3>
+      <ul className="list-disc space-y-2 pl-6">
+        <li>Whether a device is supported or unsupported by OpenBSD.</li>
+        <li>Issues you encountered when using a device with OpenBSD.</li>
+        <li>Other products that use the same vendor ID and product ID on the same bus.</li>
+        <li>Devices that are missing from the database.</li>
+      </ul>
+      <p>
+        Once signed in, open an existing device and select
+        {" "}<strong>Submit Report for Device</strong> to start with its details.
+        For a device that is missing from the database, open the
+        {" "}<Link href="/dashboard" className="text-link hover:underline">Dashboard</Link>
+        {" "}and select <strong>submit report</strong>. Editors review submitted
+        reports before adding their information to the database.
+      </p>
+      <h3 id="managing-your-reports" className="text-lg font-bold mt-2">
+        Viewing, editing, and withdrawing your reports
+      </h3>
+      <p>
+        After signing in, select <strong>view reports</strong> from your Dashboard
+        to open <Link href="/reports" className="text-link hover:underline">Your Reports</Link>.
+        The list shows each report&apos;s status. Select a <strong>Report ID</strong>{" "}
+        to see the report and its <strong>Reviews</strong> section.
+      </p>
+      <ul className="list-disc space-y-2 pl-6">
+        <li>
+          <strong>Check a review.</strong> The Reviews section shows when an
+          editor started a review and any notes they added. A <strong>Completed At</strong>{" "}
+          date means that review is finished. If no editor has started a review,
+          you&apos;ll see <strong>No reviews yet.</strong>
+        </li>
+        <li>
+          <strong>Edit a report.</strong> While your report is <strong>pending</strong>,
+          open it and select <strong>Edit Report</strong>. Update the relevant
+          fields and save your changes using the controls in that section.
+        </li>
+        <li>
+          <strong>Withdraw a report.</strong> Open your pending report and select
+          {" "}<strong>Edit Report</strong>. Set <strong>Status</strong> to <strong>withdrawn</strong>,
+          enter a reason if you want to, then select <strong>Update Status or Reason</strong>.
+          To view withdrawn reports later, check <strong>withdrawn</strong> under
+          {" "}<strong>Show</strong> on Your Reports.
+        </li>
+      </ul>
       <h2 className="text-center text-lg sm:text-xl md:text-3xl font-bold font-sans mt-4">
         Information sources
       </h2>
@@ -43,20 +200,21 @@ export default function Page() {
       </p>
       <p>
         Since the initial population came directly from the source code,
-        any device that is listed in this database in a primary role, that
-        is, <b>Vendor:/Device:</b>, is assumed to be at least partially
-        supported by OpenBSD. More information about OpenBSD driver
-        support can be found in the manual pages for the drivers, which
-        are linked in the <b>Driver:</b> section.
+        most of the devices listed in this database are assumed to be at
+        least partially supported by OpenBSD. The support status for these
+        devices is listed as "likely supported." The exact support may vary.
+        More information about OpenBSD driver support can be found in the
+        manual pages for the drivers, which are linked in the <b>Driver</b>
+        listing.
       </p>
       <p>
         The devices listed in this database in a secondary role, that
-        is, <b>Other names:</b>, are taken from sources outside of the
-        OpenBSD source code. Currently, the source of this information
+        is, <strong>Products using this VID/PID</strong>, are taken from sources outside of the
+        OpenBSD source code. Currently, the main source of this information
         is <Link href="https://wikidevi.wi-cat.ru/" target="_blank" rel="noopener noreferrer" className="text-link hover:underline">wikidevi.wi-cat.ru</Link>.
-        These devices are reported to have the same vendor and device IDs
-        as the primary device, and as such, the listed driver will also
-        match on these devices.
+        These devices are reported to have the same bus, vendor and device IDs
+        as the primary device, and as such, the listed driver will most
+        likely match on these devices.
       </p>
       <h2 className="text-center text-lg sm:text-xl md:text-3xl font-bold font-sans mt-4">
         Future plans
@@ -69,23 +227,19 @@ export default function Page() {
         are added to OpenBSD, and as new devices are added to usbdevs and pcidevs.
         A shortfall of this approach is that devices that are supported by drivers
         that match on functional classes (for example, USB audio devices) are not currently
-        included in the database.
-      </p>
-      <p>
-        To resolve this shortfall, and to add devices that are not yet listed, the plan is
-        to add a user submission form. How exactly this form will work is not yet determined,
-        but the goal is to make it easy to submit complete device information, and easy to
-        verify the submitted information.
+        included in the database. This is an area where
+        {" "}<Link href="#report" className="text-link hover:underline">user reports</Link>
+        {" "}can help.
       </p>
       <p>
         In addition to adding devices that are not yet listed, the plan is to add more
         information about the devices that are listed. Specifically, this will include
-        information about any known issues with specific devices. This information will
-        also come from user submissions, and will be verified before being added to the
+        information about any known issues with specific devices. This information can
+        come from user submissions, which editors review before adding to the
         database.
       </p>
       <p>
-        Ultimately, the plan is to also list devices that are NOT supported by OpenBSD. This
+        The plan is to also list devices that are NOT supported by OpenBSD. This
         will be useful for people who are looking for information about devices that they own,
         and want to know if they are supported by OpenBSD. This will also be useful for people
         who are looking for information about devices that they are considering purchasing,
