@@ -35,8 +35,8 @@ function validForm() {
     bus: 'USB',
     vendor_id: '0BDA',
     product_id: '0xF179',
-    reported_vendor: '',
-    reported_product: '',
+    reported_vendor: 'Vendor',
+    reported_product: 'Product',
     reported_driver: 'urtwn',
     support_status: 'supported',
     source_name: '',
@@ -44,7 +44,7 @@ function validForm() {
     numIssues: '1',
     issue0: 'Connection drops',
     numOtherNames: '1',
-    otherNameVendor0: '',
+    otherNameVendor0: 'Alternate vendor',
     otherNameProduct0: 'Alternate name',
   })) form.set(key, value);
   return form;
