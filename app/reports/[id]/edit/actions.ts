@@ -5,51 +5,94 @@ import { report_status, report_element_status, source_type, support_type } from 
 import prisma from "@/lib/prisma";
 import { Prisma } from "@/app/generated/prisma/client";
 import type { ActionResult } from '@/lib/local-types'
-import { normalizeDeviceId } from '@/lib/device-ids';
 import { getUserId } from '@/lib/check-user-auth';
+import { countSchema, deviceIdSchema, formatFieldName, numericId, requiredString } from '@/lib/zod-helpers';
+import { z } from 'zod';
 
+const updateReportStatusSchema = z.object({
+  reportId: numericId,
+  userId: requiredString,
+  newStatus: z.enum(report_status),
+  withdrawnNote: z.string().nullable(),
+  reason: z.string().nullable(),
+});
+
+const updateReportSourceSchema = z.object({
+  userId: requiredString,
+  sourceId: numericId,
+  reportId: numericId,
+  sourceType: z.enum(source_type),
+  sourceUrl: z.string().nullable(),
+  sourceName: z.string().nullable(),
+});
+
+const updateReportedDeviceSchema = z.object({
+  reportId: numericId,
+  userId: requiredString,
+  deviceId: numericId,
+  bus: requiredString,
+  vendorId: requiredString.pipe(deviceIdSchema),
+  productId: requiredString.pipe(deviceIdSchema),
+  vendorName: z.string().nullable(),
+  productName: z.string().nullable(),
+  driverName: z.string().nullable(),
+  supportStatus: z.enum(support_type),
+  reportedIssues: z.array(numericId),
+  reportedOtherDeviceNames: z.array(numericId),
+});
+
+const updateReportedIssuesSchema = z.object({
+  userId: requiredString,
+  deviceId: numericId,
+  reportedIssueCount: countSchema,
+  addedIssueCount: countSchema,
+});
+
+const reportedIssueEntriesSchema = z.object({
+  existing: z.array(z.object({ id: numericId, text: z.string() })),
+  added: z.array(z.object({ text: z.string() })),
+});
+
+const updateReportedOtherDeviceNamesSchema = z.object({
+  userId: requiredString,
+  deviceId: numericId,
+  reportedOtherDeviceNameCount: countSchema,
+  addedOtherDeviceNameCount: countSchema,
+});
+
+const reportedOtherDeviceNameEntriesSchema = z.object({
+  existing: z.array(z.object({ id: numericId, vendor: z.string(), product: z.string() })),
+  added: z.array(z.object({ vendor: z.string(), product: z.string() })),
+});
 
 export async function updateReportStatus(formData: FormData): Promise<ActionResult<string>> {
+  const userId = formData.get("userId");
 
-  const reportId = formData.get("reportId") as string;
-  const userId = formData.get("userId") as string;
-  const newStatus = formData.get("newStatus") as string;
-  const withdrawnNote = formData.get("withdrawnNote") as string | null;
-  const reason = formData.get("reason") as string | null;
-
-  if (!userId || userId !== await getUserId()) {
+  if (typeof userId !== "string" || !userId || userId !== await getUserId()) {
     return {
       ok: false,
       error: "Access denied"
     };
   }
 
-  if (!reportId || !newStatus) {
-    return {
-      ok: false,
-      error: "Report ID or status is missing"
-    };
+  const result = updateReportStatusSchema.safeParse({
+    reportId: formData.get("reportId"),
+    userId,
+    newStatus: formData.get("newStatus"),
+    withdrawnNote: formData.get("withdrawnNote"),
+    reason: formData.get("reason"),
+  });
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
   }
-
-  let validatedStatus = undefined;
-  for (const status of Object.values(report_status)) {
-    if (status === newStatus) {
-      validatedStatus = status;
-      break;
-    }
-  }
-  if (!validatedStatus) {
-    return {
-      ok: false,
-      error: "Invalid report status"
-    };
-  }
+  const { reportId, newStatus, withdrawnNote, reason } = result.data;
 
   try {
     await prisma.reports.update({
       where: { id: BigInt(reportId) },
       data: {
-        status: validatedStatus,
+        status: newStatus,
         ...(newStatus === "withdrawn" &&
         {
           withdrawn_at: new Date(),
@@ -83,46 +126,34 @@ export async function updateReportStatus(formData: FormData): Promise<ActionResu
 
 
 export async function updateReportSource(formData: FormData): Promise<ActionResult<string>> {
-  const userId = formData.get("userId") as string;
-  const sourceId = formData.get("sourceId") as string;
-  const reportId = formData.get("reportId") as string;
-  const sourceType = formData.get("sourceType") as string;
-  const sourceUrl = formData.get("sourceUrl") as string | null;
-  const sourceName = formData.get("sourceName") as string | null;
+  const userId = formData.get("userId");
 
-  if (!userId || userId !== await getUserId()) {
+  if (typeof userId !== "string" || !userId || userId !== await getUserId()) {
     return {
       ok: false,
       error: "Access denied"
     };
   }
 
-  if (!reportId || !sourceId || !sourceType) {
-    return {
-      ok: false,
-      error: "Report ID, source ID or type is missing"
-    };
+  const result = updateReportSourceSchema.safeParse({
+    userId,
+    sourceId: formData.get("sourceId"),
+    reportId: formData.get("reportId"),
+    sourceType: formData.get("sourceType"),
+    sourceUrl: formData.get("sourceUrl"),
+    sourceName: formData.get("sourceName"),
+  });
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
   }
-
-  let validatedSourceType = undefined;
-  for (const type of Object.values(source_type)) {
-    if (type === sourceType) {
-      validatedSourceType = type;
-      break;
-    }
-  }
-  if (!validatedSourceType) {
-    return {
-      ok: false,
-      error: "Invalid source type"
-    };
-  }
+  const { sourceId, reportId, sourceType, sourceUrl, sourceName } = result.data;
 
   try {
     const newSource = await prisma.report_sources.create({
       data: {
         report_id: BigInt(reportId),
-        source_type: validatedSourceType,
+        source_type: sourceType,
         url: sourceUrl,
         name: sourceName,
       }
@@ -151,72 +182,49 @@ export async function updateReportSource(formData: FormData): Promise<ActionResu
 }
 
 export async function updateReportedDevice(formData: FormData): Promise<ActionResult<string>> {
+  const userId = formData.get("userId");
 
-  const reportId = formData.get("reportId") as string;
-  const userId = formData.get("userId") as string;
-  const deviceId = formData.get("deviceId") as string;
-  const bus = formData.get("bus") as string;
-  const vendorId = formData.get("vendorId") as string;
-  const productId = formData.get("productId") as string;
-  const vendorName = formData.get("vendorName") as string;
-  const productName = formData.get("productName") as string;
-  const driverName = formData.get("driverName") as string;
-  const supportStatus = formData.get("supportStatus") as string;
-  const reportedIssues = formData.getAll("reportedIssues") as string[];
-  const reportedOtherDeviceNames = formData.getAll("reportedOtherDeviceNames") as string[];
-
-  if (!userId || userId !== await getUserId()) {
+  if (typeof userId !== "string" || !userId || userId !== await getUserId()) {
     return {
       ok: false,
       error: "Access denied"
     };
   }
 
-  if (!reportId || !bus || !vendorId || !productId) {
-    return {
-      ok: false,
-      error: "Report ID, bus, vendor ID or product ID is missing"
-    };
+  const result = updateReportedDeviceSchema.safeParse({
+    reportId: formData.get("reportId"),
+    userId,
+    deviceId: formData.get("deviceId"),
+    bus: formData.get("bus"),
+    vendorId: formData.get("vendorId"),
+    productId: formData.get("productId"),
+    vendorName: formData.get("vendorName"),
+    productName: formData.get("productName"),
+    driverName: formData.get("driverName"),
+    supportStatus: formData.get("supportStatus"),
+    reportedIssues: formData.getAll("reportedIssues"),
+    reportedOtherDeviceNames: formData.getAll("reportedOtherDeviceNames"),
+  });
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    const path = typeof issue.path[issue.path.length - 1] === "number"
+      ? issue.path.slice(0, -1) : issue.path;
+    return { ok: false, error: `${formatFieldName(path)}: ${issue.message}` };
   }
-
-  let normalizedVendorId;
-  let normalizedProductId;
-  try {
-    normalizedVendorId = normalizeDeviceId(vendorId);
-    normalizedProductId = normalizeDeviceId(productId);
-  } catch (error) {
-    const message = (error instanceof Error) ? error.message : String(error);
-    return {
-      ok: false,
-      error: message
-    };
-  }
-
-  let validatedSupportStatus = undefined;
-  for (const status of Object.values(support_type)) {
-    if (status === supportStatus) {
-      validatedSupportStatus = status;
-      break;
-    }
-  }
-  if (!validatedSupportStatus) {
-    return {
-      ok: false,
-      error: "Invalid support status"
-    };
-  }
+  const { reportId, deviceId, bus, vendorId, productId, vendorName, productName,
+    driverName, supportStatus, reportedIssues, reportedOtherDeviceNames } = result.data;
 
   try {
     const newDevice = await prisma.reported_devices.create({
       data: {
         report_id: BigInt(reportId),
         bus: bus,
-        vendor_id: normalizedVendorId,
-        product_id: normalizedProductId,
+        vendor_id: vendorId,
+        product_id: productId,
         reported_vendor: vendorName,
         reported_product: productName,
         reported_driver: driverName,
-        support_status: validatedSupportStatus,
+        support_status: supportStatus,
       }
     });
     await prisma.reported_devices.update({
@@ -255,41 +263,46 @@ export async function updateReportedDevice(formData: FormData): Promise<ActionRe
 }
 
 export async function updateReportedIssues(formData: FormData): Promise<ActionResult<string>> {
-  const userId = formData.get("userId") as string;
-  const deviceId = formData.get("deviceId") as string;
-  const reportedIssueCount = formData.get("reportedIssueCount") as string;
-  const addedIssueCount = formData.get("addedIssueCount") as string;
+  const userId = formData.get("userId");
 
-
-  if (!userId || userId !== await getUserId()) {
+  if (typeof userId !== "string" || !userId || userId !== await getUserId()) {
     return {
       ok: false,
       error: "Access denied"
     };
   }
 
-  if (!deviceId || !reportedIssueCount || !addedIssueCount) {
-    return {
-      ok: false,
-      error: "Device ID or an issue count are missing"
-    };
+  const result = updateReportedIssuesSchema.safeParse({
+    userId,
+    deviceId: formData.get("deviceId"),
+    reportedIssueCount: formData.get("reportedIssueCount"),
+    addedIssueCount: formData.get("addedIssueCount"),
+  });
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
+  }
+  const { deviceId, reportedIssueCount, addedIssueCount } = result.data;
+
+  const fieldCount = Array.from(formData.entries()).length;
+  if (reportedIssueCount > fieldCount || addedIssueCount > fieldCount) {
+    return { ok: false, error: "Invalid form field counts" };
   }
 
-  type ReportedIssue = {
-    id: string;
-    text: string;
+  const entries = reportedIssueEntriesSchema.safeParse({
+    existing: Array.from({ length: reportedIssueCount }, (_, i) => ({
+      id: formData.get(`reportedIssueId${i}`),
+      text: formData.get(`reportedIssueText${i}`),
+    })),
+    added: Array.from({ length: addedIssueCount }, (_, i) => ({
+      text: formData.get(`addedIssueText${i}`),
+    })),
+  });
+  if (!entries.success) {
+    const issue = entries.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
   }
-  const reportedIssues: ReportedIssue[] = [];
-
-  for (let i = 0; i < Number(reportedIssueCount); i++) {
-    const id = formData.get(`reportedIssueId${i}`) as string;
-    const text = formData.get(`reportedIssueText${i}`) as string;
-    reportedIssues.push({ id, text });
-  }
-  for (let i = 0; i < Number(addedIssueCount); i++) {
-    const text = formData.get(`addedIssueText${i}`) as string;
-    reportedIssues.push({ id: '', text });
-  }
+  const reportedIssues = [...entries.data.existing, ...entries.data.added.map(issue => ({ id: "", ...issue }))];
 
   try {
     for (const issue of reportedIssues) {
@@ -340,44 +353,48 @@ export async function updateReportedIssues(formData: FormData): Promise<ActionRe
 }
 
 export async function updateReportedOtherDeviceNames(formData: FormData): Promise<ActionResult<string>> {
-  const userId = formData.get("userId") as string;
-  const deviceId = formData.get("deviceId") as string;
-  const reportedOtherDeviceNameCount = formData.get("reportedOtherDeviceNameCount") as string;
-  const addedOtherDeviceNameCount = formData.get("addedOtherDeviceNameCount") as string;
+  const userId = formData.get("userId");
 
-
-  if (!userId || userId !== await getUserId()) {
+  if (typeof userId !== "string" || !userId || userId !== await getUserId()) {
     return {
       ok: false,
       error: "Access denied"
     };
   }
 
-  if (!deviceId || !reportedOtherDeviceNameCount || !addedOtherDeviceNameCount) {
-    return {
-      ok: false,
-      error: "Device ID or a reported other device name count are missing"
-    };
+  const result = updateReportedOtherDeviceNamesSchema.safeParse({
+    userId,
+    deviceId: formData.get("deviceId"),
+    reportedOtherDeviceNameCount: formData.get("reportedOtherDeviceNameCount"),
+    addedOtherDeviceNameCount: formData.get("addedOtherDeviceNameCount"),
+  });
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
+  }
+  const { deviceId, reportedOtherDeviceNameCount, addedOtherDeviceNameCount } = result.data;
+
+  const fieldCount = Array.from(formData.entries()).length;
+  if (reportedOtherDeviceNameCount > fieldCount || addedOtherDeviceNameCount > fieldCount) {
+    return { ok: false, error: "Invalid form field counts" };
   }
 
-  type ReportedDeviceName = {
-    id: string;
-    vendor: string;
-    product: string;
+  const entries = reportedOtherDeviceNameEntriesSchema.safeParse({
+    existing: Array.from({ length: reportedOtherDeviceNameCount }, (_, i) => ({
+      id: formData.get(`reportedOtherDeviceNameId${i}`),
+      vendor: formData.get(`reportedOtherDeviceNameVendorText${i}`),
+      product: formData.get(`reportedOtherDeviceNameProductText${i}`),
+    })),
+    added: Array.from({ length: addedOtherDeviceNameCount }, (_, i) => ({
+      vendor: formData.get(`addedOtherDeviceNameVendor${i}`),
+      product: formData.get(`addedOtherDeviceNameProduct${i}`),
+    })),
+  });
+  if (!entries.success) {
+    const issue = entries.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
   }
-  const reportedOtherDeviceNames: ReportedDeviceName[] = [];
-
-  for (let i = 0; i < Number(reportedOtherDeviceNameCount); i++) {
-    const id = formData.get(`reportedOtherDeviceNameId${i}`) as string;
-    const vendor = formData.get(`reportedOtherDeviceNameVendorText${i}`) as string;
-    const product = formData.get(`reportedOtherDeviceNameProductText${i}`) as string;
-    reportedOtherDeviceNames.push({ id, vendor, product });
-  }
-  for (let i = 0; i < Number(addedOtherDeviceNameCount); i++) {
-    const vendor = formData.get(`addedOtherDeviceNameVendor${i}`) as string;
-    const product = formData.get(`addedOtherDeviceNameProduct${i}`) as string;
-    reportedOtherDeviceNames.push({ id: '', vendor, product });
-  }
+  const reportedOtherDeviceNames = [...entries.data.existing, ...entries.data.added.map(name => ({ id: "", ...name }))];
 
   try {
     for (const name of reportedOtherDeviceNames) {
