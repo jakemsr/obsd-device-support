@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma';
 import { Prisma } from "@/app/generated/prisma/client";
 import { getCurrentUser } from "@/lib/check-user-auth";
 import type { AuthUser, ActionResult } from "@/lib/local-types";
-import { formatFieldName, requiredString } from "@/lib/zod-helpers";
+import { formatFieldName, numericId, requiredString } from "@/lib/zod-helpers";
 import type { other_device_names } from "@/app/generated/prisma/client";
 import { z } from "zod";
 
@@ -52,7 +52,7 @@ const updateOtherNameSchema = z.object({
   device_name: requiredString,
   delete_entry: z.literal("on").nullable()
     .transform(value => value === "on"),
-  id: requiredString.pipe(z.string().regex(/^\d+$/, "Expected a numeric ID")),
+  id: numericId,
 });
 
 export async function updateOtherName(formData: FormData): Promise<ActionResult<string>> {
