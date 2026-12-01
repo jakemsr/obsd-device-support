@@ -13,6 +13,8 @@ export function formatFieldName(path: PropertyKey[]): string {
 export const requiredString = z.string()
   .refine(value => value.trim().length > 0, 'Required');
 
+export const numericId = requiredString.pipe(z.string().regex(/^\d+$/, "Expected a numeric ID"));
+
 export const deviceIdSchema = z.string().transform((value, ctx) => {
   try {
     return normalizeDeviceId(value);

@@ -5,15 +5,13 @@ import { support_type } from "@/app/generated/prisma/browser";
 import { ActionResult } from "@/lib/local-types";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/check-user-auth";
-import { countSchema, formatFieldName, requiredString } from "@/lib/zod-helpers";
+import { countSchema, formatFieldName, numericId } from "@/lib/zod-helpers";
 import { z } from "zod";
 
 type DriverListEntry = {
   id: bigint;
   name: string;
 }
-
-const numericId = requiredString.pipe(z.string().regex(/^\d+$/, "Expected a numeric ID"));
 
 const updateDeviceSchema = z.object({
   device_id: numericId,
