@@ -1,37 +1,24 @@
-import prisma from "@/lib/prisma";
 import ListDevices from "@/app/components/search/ListDevices";
-import { FullDeviceInfo } from "@/lib/local-types";
-import { Prisma } from "@/app/generated/prisma/client";
+import { searchDevices } from "@/app/search/actions";
 
 
 interface SearchDevicesProps {
-  queryWhere: Prisma.devicesWhereInput;
-  search?: string;
+  search: string;
+  bus: string;
+  devType: string;
 }
 
-export default async function SearchDevices({queryWhere, search}: SearchDevicesProps) {
+export default async function SearchDevices({ search, bus, devType }: SearchDevicesProps) {
 
-  const devices: FullDeviceInfo[] = await
-    prisma.devices.findMany({
-      where: queryWhere,
-      orderBy: [
-        { name: "asc" },
-        { vendors: { name: "asc" } },
-        { product_id: "asc" },
-      ],
-      include: {
-        vendors: true,
-        drivers: true,
-        other_device_names: true,
-        issues: true,
-      },
-    });
+  const result = await searchDevices(search, bus, devType);
+  if (!result.ok) {
+    return <div>Error loading devices, please try again</div>;
+  }
 
   return (
     <ListDevices
-      devices={devices}
+      devices={result.data}
       search={search}
     />
   )
-
 }

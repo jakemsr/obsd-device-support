@@ -7,76 +7,12 @@ export default async function Search({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
-  // Await the searchParams promise
   const filters = await searchParams;
 
-  // Access specific query values
-  const search = typeof filters.search === "string" ? filters.search : undefined;
-  const bus = typeof filters.bus === "string" ? filters.bus : undefined;
-  const devType = typeof filters.devType === "string" ? filters.devType : undefined;
-  const searchTerms = search
-    ? search.trim().split(/\s+/).filter(Boolean)
-    : [];
-
-  const searchFilter = searchTerms.length
-    ? {
-      AND: searchTerms.map((term) => ({
-        OR: [
-          {
-            name: {
-              contains: term,
-              mode: "insensitive" as const,
-            },
-          },
-          {
-            vendors: {
-              is: {
-                name: {
-                  contains: term,
-                  mode: "insensitive" as const,
-                },
-              },
-            },
-          },
-          {
-            other_device_names: {
-              some: {
-                OR: [
-                  {
-                    device_name: {
-                      contains: term,
-                      mode: "insensitive" as const,
-                    },
-                  },
-                  {
-                    vendor_name: {
-                      contains: term,
-                      mode: "insensitive" as const,
-                    },
-                  },
-                ],
-              },
-            },
-          },
-        ],
-      })),
-    }
-    : {};
-
-  const baseWhere = {
-    ...searchFilter,
-    ...(bus ? { bus } : {}),
-  };
-
-  const queryWhere = devType
-    ? {
-      ...baseWhere,
-      drivers: {
-        dev_type: devType,
-      },
-    }
-    : baseWhere;
-
+  // make all searchParams strings
+  const search = typeof filters.search === "string" ? filters.search : "";
+  const bus = typeof filters.bus === "string" ? filters.bus : "";
+  const devType = typeof filters.devType === "string" ? filters.devType : "";
 
   return (
     <>
@@ -90,7 +26,7 @@ export default async function Search({
       </div>
 
       <Suspense fallback={<div className="flex items-center justify-center font-bold m-8">Loading devices...</div>}>
-        <SearchDevices queryWhere={queryWhere} search={search} />
+        <SearchDevices search={search} bus={bus} devType={devType} />
       </Suspense>
     </>
   );

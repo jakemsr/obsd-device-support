@@ -13,7 +13,7 @@ enum FilterType {
 
 interface ListDevicesProps {
   devices: FullDeviceInfo[];
-  search?: string;
+  search: string;
 }
 
 export default function ListDevices({ devices, search }: ListDevicesProps) {
@@ -40,7 +40,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
   }
 
   const deviceListEntries: DeviceListEntryProps[] = devices.flatMap((device) => {
-    const searchTerms = search?.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean) ?? [];
+    const searchTerms = search ? search.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean) : [];
     const vendorName = device.vendors.name ?? "";
     const canonicalName = `${vendorName} ${device.name}`;
     const canonicalFields = [vendorName, device.name].map((field) => field.toLocaleLowerCase());
