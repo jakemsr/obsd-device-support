@@ -5,14 +5,17 @@ import prisma from "@/lib/prisma";
 import { report_status } from "@/app/generated/prisma/enums";
 import { refresh } from "next/cache";
 import { getCurrentUser } from "@/lib/check-user-auth";
+import { formatFieldName, numericId, requiredString } from "@/lib/zod-helpers";
+import { z } from "zod";
 
+const updateReviewSchema = z.object({
+  reviewId: numericId,
+  notes: requiredString,
+  completed: z.literal("on").nullable().transform(value => value === "on"),
+  reportStatus: z.enum(report_status),
+});
 
 export async function updateReview(formData: FormData): Promise<ActionResult<string>> {
-  const reviewId = formData.get("reviewId") as string;
-  const notes = formData.get("notes") as string;
-  const completed = formData.get("completed") === "on";
-  const reportStatus = formData.get("reportStatus") as string;
-
   const currentUser = await getCurrentUser();
   if (!currentUser || currentUser.role !== "editor") {
     return {
@@ -21,28 +24,17 @@ export async function updateReview(formData: FormData): Promise<ActionResult<str
     };
   }
 
-  if (!reviewId) {
-    return {
-      ok: false,
-      error: "Review ID is required"
-    };
+  const result = updateReviewSchema.safeParse({
+    reviewId: formData.get("reviewId"),
+    notes: formData.get("notes"),
+    completed: formData.get("completed"),
+    reportStatus: formData.get("reportStatus"),
+  });
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
   }
-
-  let validReportStatus = undefined;
-  for (const status of Object.values(report_status)) {
-    if (status === reportStatus) {
-      validReportStatus = status;
-      break;
-    }
-  }
-
-  if (!validReportStatus) {
-    return {
-      ok: false,
-      error: "Invalid report status"
-    };
-  }
-
+  const { reviewId, notes, completed, reportStatus } = result.data;
 
   try {
     await prisma.report_reviews.update({
@@ -52,7 +44,7 @@ export async function updateReview(formData: FormData): Promise<ActionResult<str
         completed_at: completed ? new Date() : null,
         report: {
           update: {
-            status: validReportStatus
+            status: reportStatus
           }
         }
       },
