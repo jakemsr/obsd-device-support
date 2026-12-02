@@ -4,26 +4,35 @@ import { refresh } from "next/cache";
 import { ActionResult } from "@/lib/local-types";
 import { getUserId } from "@/lib/check-user-auth";
 import prisma from "@/lib/prisma";
+import { formatFieldName, numericId, requiredString } from "@/lib/zod-helpers";
+import { z } from "zod";
 
+const submitReviewSchema = z.object({
+  reportId: numericId,
+  userId: requiredString,
+  note: requiredString,
+});
 
 export async function submitReview(formData: FormData): Promise<ActionResult<string>> {
-  const reportId = formData.get('reportId') as string;
-  const userId = formData.get('userId') as string;
-  const note = formData.get('note') as string;
+  const userId = formData.get("userId");
 
-  if (!userId || userId !== await getUserId()) {
+  if (typeof userId !== "string" || !userId || userId !== await getUserId()) {
     return {
       ok: false,
       error: "Access denied"
     };
   }
 
-  if (!reportId) {
-    return {
-      ok: false,
-      error: "Report ID is missing"
-    };
+  const result = submitReviewSchema.safeParse({
+    reportId: formData.get("reportId"),
+    userId,
+    note: formData.get("note"),
+  });
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    return { ok: false, error: `${formatFieldName(issue.path)}: ${issue.message}` };
   }
+  const { reportId, note } = result.data;
 
   try {
     await prisma.report_reviews.create({
