@@ -150,7 +150,8 @@ export async function updateReportSource(formData: FormData): Promise<ActionResu
   const { sourceId, reportId, sourceType, sourceUrl, sourceName } = result.data;
 
   try {
-    const newSource = await prisma.report_sources.create({
+    await prisma.$transaction(async (tx) => {
+    const newSource = await tx.report_sources.create({
       data: {
         report_id: BigInt(reportId),
         source_type: sourceType,
@@ -158,13 +159,14 @@ export async function updateReportSource(formData: FormData): Promise<ActionResu
         name: sourceName,
       }
     });
-    await prisma.report_sources.update({
+    await tx.report_sources.update({
       where: { id: BigInt(sourceId) },
       data: {
         report_element_status: report_element_status.superseded,
         report_element_status_updated_at: new Date(),
         report_element_superseded_by_id: newSource.id,
       }
+    });
     });
   } catch {
     return {
@@ -215,7 +217,8 @@ export async function updateReportedDevice(formData: FormData): Promise<ActionRe
     driverName, supportStatus, reportedIssues, reportedOtherDeviceNames } = result.data;
 
   try {
-    const newDevice = await prisma.reported_devices.create({
+    await prisma.$transaction(async (tx) => {
+    const newDevice = await tx.reported_devices.create({
       data: {
         report_id: BigInt(reportId),
         bus: bus,
@@ -227,7 +230,7 @@ export async function updateReportedDevice(formData: FormData): Promise<ActionRe
         support_status: supportStatus,
       }
     });
-    await prisma.reported_devices.update({
+    await tx.reported_devices.update({
       where: { id: BigInt(deviceId) },
       data: {
         report_element_status: report_element_status.superseded,
@@ -235,17 +238,18 @@ export async function updateReportedDevice(formData: FormData): Promise<ActionRe
         report_element_superseded_by_id: newDevice.id,
       }
     });
-    await prisma.reported_issues.updateMany({
+    await tx.reported_issues.updateMany({
       where: { id: { in: reportedIssues.map(id => BigInt(id)) } },
       data: {
         reported_device_id: newDevice.id,
       }
     });
-    await prisma.reported_other_device_names.updateMany({
+    await tx.reported_other_device_names.updateMany({
       where: { id: { in: reportedOtherDeviceNames.map(id => BigInt(id)) } },
       data: {
         reported_device_id: newDevice.id,
       }
+    });
     });
   } catch {
     return {
@@ -307,7 +311,8 @@ export async function updateReportedIssues(formData: FormData): Promise<ActionRe
   try {
     for (const issue of reportedIssues) {
       if (issue.text) {
-        const newIssue = await prisma.reported_issues.create({
+        await prisma.$transaction(async (tx) => {
+        const newIssue = await tx.reported_issues.create({
           data: {
             reported_device_id: BigInt(deviceId),
             description: issue.text,
@@ -315,7 +320,7 @@ export async function updateReportedIssues(formData: FormData): Promise<ActionRe
         });
         // if the issue has an id, it is an existing issue that is being superseded
         if (issue.id) {
-          await prisma.reported_issues.update({
+          await tx.reported_issues.update({
             where: { id: BigInt(issue.id) },
             data: {
               report_element_status: report_element_status.superseded,
@@ -324,6 +329,7 @@ export async function updateReportedIssues(formData: FormData): Promise<ActionRe
             }
           });
         }
+        });
       } else {
         // don't try to remove empty new issues
         if (issue.id) {
@@ -399,7 +405,8 @@ export async function updateReportedOtherDeviceNames(formData: FormData): Promis
   try {
     for (const name of reportedOtherDeviceNames) {
       if (name.vendor || name.product) {
-        const newName = await prisma.reported_other_device_names.create({
+        await prisma.$transaction(async (tx) => {
+        const newName = await tx.reported_other_device_names.create({
           data: {
             reported_device_id: BigInt(deviceId),
             vendor_name: name.vendor,
@@ -408,7 +415,7 @@ export async function updateReportedOtherDeviceNames(formData: FormData): Promis
         });
         // if the name has an id, it is an existing product that is being superseded
         if (name.id) {
-          await prisma.reported_other_device_names.update({
+          await tx.reported_other_device_names.update({
             where: { id: BigInt(name.id) },
             data: {
               report_element_status: report_element_status.superseded,
@@ -417,6 +424,7 @@ export async function updateReportedOtherDeviceNames(formData: FormData): Promis
             }
           });
         }
+        });
       } else {
         // if the name has an id but no vendor or product, it is being removed
         if (name.id) {

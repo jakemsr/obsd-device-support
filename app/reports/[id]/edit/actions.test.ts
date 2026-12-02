@@ -12,12 +12,30 @@ const mockIssuesUpdateMany = jest.fn<(args: unknown) => Promise<object>>();
 const mockNameCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
 const mockNameUpdate = jest.fn<(args: unknown) => Promise<object>>();
 const mockNamesUpdateMany = jest.fn<(args: unknown) => Promise<object>>();
+type TransactionClient = {
+  report_sources: { create: typeof mockSourceCreate; update: typeof mockSourceUpdate };
+  reported_devices: { create: typeof mockDeviceCreate; update: typeof mockDeviceUpdate };
+  reported_issues: {
+    create: typeof mockIssueCreate;
+    update: typeof mockIssueUpdate;
+    updateMany: typeof mockIssuesUpdateMany;
+  };
+  reported_other_device_names: {
+    create: typeof mockNameCreate;
+    update: typeof mockNameUpdate;
+    updateMany: typeof mockNamesUpdateMany;
+  };
+};
+const mockTransaction = jest.fn<
+  (callback: (tx: TransactionClient) => Promise<unknown>) => Promise<unknown>
+>();
 const mockRefresh = jest.fn();
 
 jest.mock("@/lib/check-user-auth", () => ({ getUserId: mockGetUserId }));
 jest.mock("@/lib/prisma", () => ({
   __esModule: true,
   default: {
+    $transaction: mockTransaction,
     reports: { update: mockUpdate },
     report_sources: { create: mockSourceCreate, update: mockSourceUpdate },
     reported_devices: { create: mockDeviceCreate, update: mockDeviceUpdate },
@@ -52,6 +70,20 @@ beforeEach(() => {
   mockNameCreate.mockResolvedValue({ id: BigInt(456) });
   mockNameUpdate.mockResolvedValue({});
   mockNamesUpdateMany.mockResolvedValue({});
+  mockTransaction.mockImplementation(callback => callback({
+    report_sources: { create: mockSourceCreate, update: mockSourceUpdate },
+    reported_devices: { create: mockDeviceCreate, update: mockDeviceUpdate },
+    reported_issues: {
+      create: mockIssueCreate,
+      update: mockIssueUpdate,
+      updateMany: mockIssuesUpdateMany,
+    },
+    reported_other_device_names: {
+      create: mockNameCreate,
+      update: mockNameUpdate,
+      updateMany: mockNamesUpdateMany,
+    },
+  }));
 });
 
 describe("updateReportedOtherDeviceNames validation", () => {
@@ -98,6 +130,7 @@ describe("updateReportedOtherDeviceNames validation", () => {
       where: { id: BigInt(22) },
       data: { report_element_status: "removed", report_element_status_updated_at: expect.any(Date) },
     });
+    expect(mockTransaction).toHaveBeenCalledTimes(2);
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
@@ -202,6 +235,7 @@ describe("updateReportedIssues validation", () => {
       where: { id: BigInt(22) },
       data: { report_element_status: "removed", report_element_status_updated_at: expect.any(Date) },
     });
+    expect(mockTransaction).toHaveBeenCalledTimes(2);
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
@@ -315,6 +349,7 @@ describe("updateReportedDevice validation", () => {
       where: { id: { in: [BigInt(31)] } },
       data: { reported_device_id: BigInt(456) },
     });
+    expect(mockTransaction).toHaveBeenCalledTimes(1);
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
@@ -433,6 +468,7 @@ describe("updateReportSource validation", () => {
         report_element_superseded_by_id: BigInt(456),
       },
     });
+    expect(mockTransaction).toHaveBeenCalledTimes(1);
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
