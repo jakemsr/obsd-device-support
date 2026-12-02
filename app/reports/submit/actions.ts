@@ -146,16 +146,15 @@ export async function reportSubmission(formData: FormData): Promise<ActionResult
     });
 
     // create reported other device names
-    for (const otherName of otherNames) {
-      if (!otherName.vendor && !otherName.product) continue;
-      await prisma.reported_other_device_names.create({
-        data: {
+    await prisma.reported_other_device_names.createMany({
+      data: otherNames
+        .filter(otherName => otherName.vendor || otherName.product)
+        .map(otherName => ({
           reported_device_id: reportedDevice.id,
           vendor_name: otherName.vendor,
           product_name: otherName.product,
-        }
-      });
-    }
+        })),
+    });
 
     return {
       ok: true,

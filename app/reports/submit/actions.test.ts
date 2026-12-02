@@ -6,7 +6,7 @@ const mockSourceCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
 const mockFormCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
 const mockDeviceCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
 const mockIssueCreateMany = jest.fn<(args: unknown) => Promise<{ count: number }>>();
-const mockNameCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
+const mockNameCreateMany = jest.fn<(args: unknown) => Promise<{ count: number }>>();
 
 jest.mock('@/lib/check-user-auth', () => ({ getUserId: mockGetUserId }));
 jest.mock('@/lib/prisma', () => ({
@@ -17,7 +17,7 @@ jest.mock('@/lib/prisma', () => ({
     form_reports: { create: mockFormCreate },
     reported_devices: { create: mockDeviceCreate },
     reported_issues: { createMany: mockIssueCreateMany },
-    reported_other_device_names: { create: mockNameCreate },
+    reported_other_device_names: { createMany: mockNameCreateMany },
   },
 }));
 
@@ -53,10 +53,11 @@ function validForm() {
 beforeEach(() => {
   jest.clearAllMocks();
   mockGetUserId.mockResolvedValue('user');
-  for (const mock of [mockReportCreate, mockSourceCreate, mockFormCreate, mockDeviceCreate, mockNameCreate]) {
+  for (const mock of [mockReportCreate, mockSourceCreate, mockFormCreate, mockDeviceCreate]) {
     mock.mockResolvedValue({ id: BigInt(1) });
   }
   mockIssueCreateMany.mockResolvedValue({ count: 1 });
+  mockNameCreateMany.mockResolvedValue({ count: 1 });
 });
 
 describe('reportSubmission validation', () => {
@@ -74,7 +75,13 @@ describe('reportSubmission validation', () => {
         description: 'Connection drops',
       }],
     });
-    expect(mockNameCreate).toHaveBeenCalledTimes(1);
+    expect(mockNameCreateMany).toHaveBeenCalledWith({
+      data: [{
+        reported_device_id: BigInt(1),
+        vendor_name: 'Alternate vendor',
+        product_name: 'Alternate name',
+      }],
+    });
   });
 
   test('bulk creates only non-empty reported issues', async () => {
@@ -89,6 +96,25 @@ describe('reportSubmission validation', () => {
       data: [
         { reported_device_id: BigInt(1), description: 'Connection drops' },
         { reported_device_id: BigInt(1), description: 'Device disconnects' },
+      ],
+    });
+  });
+
+  test('bulk creates other device names with at least one non-empty field', async () => {
+    const form = validForm();
+    form.set('numOtherNames', '3');
+    form.set('otherNameVendor0', 'Alternate vendor');
+    form.set('otherNameProduct0', '');
+    form.set('otherNameVendor1', '');
+    form.set('otherNameProduct1', 'Alternate product');
+    form.set('otherNameVendor2', '');
+    form.set('otherNameProduct2', '');
+
+    expect((await reportSubmission(form)).ok).toBe(true);
+    expect(mockNameCreateMany).toHaveBeenCalledWith({
+      data: [
+        { reported_device_id: BigInt(1), vendor_name: 'Alternate vendor', product_name: '' },
+        { reported_device_id: BigInt(1), vendor_name: '', product_name: 'Alternate product' },
       ],
     });
   });
