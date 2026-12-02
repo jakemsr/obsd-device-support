@@ -50,9 +50,10 @@ export async function updateReview(formData: FormData): Promise<ActionResult<str
       },
     });
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     return {
       ok: false,
-      error: (error as Error).message
+      error: message
     };
   }
 
