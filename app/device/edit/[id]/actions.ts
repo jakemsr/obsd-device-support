@@ -94,46 +94,46 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
 
   try {
     await prisma.$transaction(async (tx) => {
-    await tx.devices.update({
-      where: { id: BigInt(device_id) },
-      data: {
-        support_status,
-        driver_id: driver_id === "" || driver_id === "0" ? null : BigInt(driver_id),
-      },
-    });
-    for (const issue of issues) {
-      if (issue.text) {
-        await tx.issues.upsert({
-          where: { id: BigInt(issue.id) },
-          update: { description: issue.text },
-          create: {
-            description: issue.text,
-            dev_id: BigInt(device_id)
-          }
-        });
-      } else if (issue.id) {
-        await tx.issues.delete({
-          where: { id: BigInt(issue.id) }
-        });
+      await tx.devices.update({
+        where: { id: BigInt(device_id) },
+        data: {
+          support_status,
+          driver_id: driver_id === "" || driver_id === "0" ? null : BigInt(driver_id),
+        },
+      });
+      for (const issue of issues) {
+        if (issue.text) {
+          await tx.issues.upsert({
+            where: { id: BigInt(issue.id) },
+            update: { description: issue.text },
+            create: {
+              description: issue.text,
+              dev_id: BigInt(device_id)
+            }
+          });
+        } else if (issue.id) {
+          await tx.issues.delete({
+            where: { id: BigInt(issue.id) }
+          });
+        }
       }
-    }
-    for (const otherName of otherNames) {
-      if (otherName.vendor || otherName.product) {
-        await tx.other_device_names.upsert({
-          where: { id: BigInt(otherName.id) },
-          update: { vendor_name: otherName.vendor, device_name: otherName.product },
-          create: {
-            vendor_name: otherName.vendor,
-            device_name: otherName.product,
-            device_id: BigInt(device_id)
-          }
-        });
-      } else if (otherName.id) {
-        await tx.other_device_names.delete({
-          where: { id: BigInt(otherName.id) }
-        });
+      for (const otherName of otherNames) {
+        if (otherName.vendor || otherName.product) {
+          await tx.other_device_names.upsert({
+            where: { id: BigInt(otherName.id) },
+            update: { vendor_name: otherName.vendor, device_name: otherName.product },
+            create: {
+              vendor_name: otherName.vendor,
+              device_name: otherName.product,
+              device_id: BigInt(device_id)
+            }
+          });
+        } else if (otherName.id) {
+          await tx.other_device_names.delete({
+            where: { id: BigInt(otherName.id) }
+          });
+        }
       }
-    }
     });
   } catch (error) {
     return {
