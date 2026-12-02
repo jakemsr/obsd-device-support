@@ -6,12 +6,21 @@ const mockIssueUpsert = jest.fn<(args: unknown) => Promise<object>>();
 const mockIssueDelete = jest.fn<(args: unknown) => Promise<object>>();
 const mockNameUpsert = jest.fn<(args: unknown) => Promise<object>>();
 const mockNameDelete = jest.fn<(args: unknown) => Promise<object>>();
+type TransactionClient = {
+  devices: { update: typeof mockDeviceUpdate };
+  issues: { upsert: typeof mockIssueUpsert; delete: typeof mockIssueDelete };
+  other_device_names: { upsert: typeof mockNameUpsert; delete: typeof mockNameDelete };
+};
+const mockTransaction = jest.fn<
+  (callback: (tx: TransactionClient) => Promise<unknown>) => Promise<unknown>
+>();
 const mockRefresh = jest.fn();
 
 jest.mock("@/lib/check-user-auth", () => ({ getCurrentUser: mockGetCurrentUser }));
 jest.mock("@/lib/prisma", () => ({
   __esModule: true,
   default: {
+    $transaction: mockTransaction,
     devices: { update: mockDeviceUpdate },
     issues: { upsert: mockIssueUpsert, delete: mockIssueDelete },
     other_device_names: { upsert: mockNameUpsert, delete: mockNameDelete },
@@ -31,6 +40,11 @@ beforeEach(() => {
   for (const mock of [mockDeviceUpdate, mockIssueUpsert, mockIssueDelete, mockNameUpsert, mockNameDelete]) {
     mock.mockResolvedValue({});
   }
+  mockTransaction.mockImplementation(callback => callback({
+    devices: { update: mockDeviceUpdate },
+    issues: { upsert: mockIssueUpsert, delete: mockIssueDelete },
+    other_device_names: { upsert: mockNameUpsert, delete: mockNameDelete },
+  }));
 });
 
 function validForm() {
@@ -70,7 +84,21 @@ describe("updateDevice validation", () => {
     expect(mockNameUpsert).toHaveBeenCalledWith(expect.objectContaining({
       create: { vendor_name: "", device_name: "New name", device_id: BigInt(1) },
     }));
+    expect(mockTransaction).toHaveBeenCalledTimes(1);
     expect(mockRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  test("returns an error and does not refresh when the transaction fails", async () => {
+    mockTransaction.mockRejectedValue(new Error("transaction failed"));
+
+    expect(await updateDevice(validForm())).toEqual({
+      ok: false,
+      error: "Error: transaction failed",
+    });
+    expect(mockDeviceUpdate).not.toHaveBeenCalled();
+    expect(mockIssueUpsert).not.toHaveBeenCalled();
+    expect(mockNameUpsert).not.toHaveBeenCalled();
+    expect(mockRefresh).not.toHaveBeenCalled();
   });
 
   test("accepts zero counts and ignores empty new entries", async () => {

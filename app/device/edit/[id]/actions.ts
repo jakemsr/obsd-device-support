@@ -93,7 +93,8 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
   const otherNames = [...entries.data.otherNames, ...entries.data.addedOtherNames.map(name => ({ id: "", ...name }))];
 
   try {
-    await prisma.devices.update({
+    await prisma.$transaction(async (tx) => {
+    await tx.devices.update({
       where: { id: BigInt(device_id) },
       data: {
         support_status,
@@ -102,7 +103,7 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
     });
     for (const issue of issues) {
       if (issue.text) {
-        await prisma.issues.upsert({
+        await tx.issues.upsert({
           where: { id: BigInt(issue.id) },
           update: { description: issue.text },
           create: {
@@ -111,14 +112,14 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
           }
         });
       } else if (issue.id) {
-        await prisma.issues.delete({
+        await tx.issues.delete({
           where: { id: BigInt(issue.id) }
         });
       }
     }
     for (const otherName of otherNames) {
       if (otherName.vendor || otherName.product) {
-        await prisma.other_device_names.upsert({
+        await tx.other_device_names.upsert({
           where: { id: BigInt(otherName.id) },
           update: { vendor_name: otherName.vendor, device_name: otherName.product },
           create: {
@@ -128,11 +129,12 @@ async function updateDevice(data: FormData): Promise<ActionResult<string>> {
           }
         });
       } else if (otherName.id) {
-        await prisma.other_device_names.delete({
+        await tx.other_device_names.delete({
           where: { id: BigInt(otherName.id) }
         });
       }
     }
+    });
   } catch (error) {
     return {
       ok: false,
