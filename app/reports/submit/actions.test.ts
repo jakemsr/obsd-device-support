@@ -5,7 +5,7 @@ const mockReportCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
 const mockSourceCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
 const mockFormCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
 const mockDeviceCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
-const mockIssueCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
+const mockIssueCreateMany = jest.fn<(args: unknown) => Promise<{ count: number }>>();
 const mockNameCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
 
 jest.mock('@/lib/check-user-auth', () => ({ getUserId: mockGetUserId }));
@@ -16,7 +16,7 @@ jest.mock('@/lib/prisma', () => ({
     report_sources: { create: mockSourceCreate },
     form_reports: { create: mockFormCreate },
     reported_devices: { create: mockDeviceCreate },
-    reported_issues: { create: mockIssueCreate },
+    reported_issues: { createMany: mockIssueCreateMany },
     reported_other_device_names: { create: mockNameCreate },
   },
 }));
@@ -53,9 +53,10 @@ function validForm() {
 beforeEach(() => {
   jest.clearAllMocks();
   mockGetUserId.mockResolvedValue('user');
-  for (const mock of [mockReportCreate, mockSourceCreate, mockFormCreate, mockDeviceCreate, mockIssueCreate, mockNameCreate]) {
+  for (const mock of [mockReportCreate, mockSourceCreate, mockFormCreate, mockDeviceCreate, mockNameCreate]) {
     mock.mockResolvedValue({ id: BigInt(1) });
   }
+  mockIssueCreateMany.mockResolvedValue({ count: 1 });
 });
 
 describe('reportSubmission validation', () => {
@@ -67,8 +68,29 @@ describe('reportSubmission validation', () => {
     expect(mockSourceCreate).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ url: null }),
     }));
-    expect(mockIssueCreate).toHaveBeenCalledTimes(1);
+    expect(mockIssueCreateMany).toHaveBeenCalledWith({
+      data: [{
+        reported_device_id: BigInt(1),
+        description: 'Connection drops',
+      }],
+    });
     expect(mockNameCreate).toHaveBeenCalledTimes(1);
+  });
+
+  test('bulk creates only non-empty reported issues', async () => {
+    const form = validForm();
+    form.set('numIssues', '3');
+    form.set('issue0', 'Connection drops');
+    form.set('issue1', '');
+    form.set('issue2', 'Device disconnects');
+
+    expect((await reportSubmission(form)).ok).toBe(true);
+    expect(mockIssueCreateMany).toHaveBeenCalledWith({
+      data: [
+        { reported_device_id: BigInt(1), description: 'Connection drops' },
+        { reported_device_id: BigInt(1), description: 'Device disconnects' },
+      ],
+    });
   });
 
   test.each([

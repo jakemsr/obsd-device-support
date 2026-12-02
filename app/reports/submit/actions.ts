@@ -136,15 +136,14 @@ export async function reportSubmission(formData: FormData): Promise<ActionResult
     });
 
     // create reported issues
-    for (const issue of issues) {
-      if (!issue) continue;
-      await prisma.reported_issues.create({
-        data: {
+    await prisma.reported_issues.createMany({
+      data: issues
+        .filter(issue => issue !== "")
+        .map(issue => ({
           reported_device_id: reportedDevice.id,
           description: issue,
-        }
-      });
-    }
+        })),
+    });
 
     // create reported other device names
     for (const otherName of otherNames) {
