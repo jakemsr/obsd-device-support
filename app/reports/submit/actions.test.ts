@@ -2,22 +2,12 @@ import { beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globa
 
 const mockGetUserId = jest.fn<() => Promise<string | null>>();
 const mockReportCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
-const mockSourceCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
-const mockFormCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
-const mockDeviceCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
-const mockIssueCreateMany = jest.fn<(args: unknown) => Promise<{ count: number }>>();
-const mockNameCreateMany = jest.fn<(args: unknown) => Promise<{ count: number }>>();
 
 jest.mock('@/lib/check-user-auth', () => ({ getUserId: mockGetUserId }));
 jest.mock('@/lib/prisma', () => ({
   __esModule: true,
   default: {
     reports: { create: mockReportCreate },
-    report_sources: { create: mockSourceCreate },
-    form_reports: { create: mockFormCreate },
-    reported_devices: { create: mockDeviceCreate },
-    reported_issues: { createMany: mockIssueCreateMany },
-    reported_other_device_names: { createMany: mockNameCreateMany },
   },
 }));
 
@@ -53,34 +43,50 @@ function validForm() {
 beforeEach(() => {
   jest.clearAllMocks();
   mockGetUserId.mockResolvedValue('user');
-  for (const mock of [mockReportCreate, mockSourceCreate, mockFormCreate, mockDeviceCreate]) {
-    mock.mockResolvedValue({ id: BigInt(1) });
-  }
-  mockIssueCreateMany.mockResolvedValue({ count: 1 });
-  mockNameCreateMany.mockResolvedValue({ count: 1 });
+  mockReportCreate.mockResolvedValue({ id: BigInt(1) });
 });
 
 describe('reportSubmission validation', () => {
   test('accepts valid form fields and normalizes device IDs', async () => {
     expect((await reportSubmission(validForm())).ok).toBe(true);
-    expect(mockDeviceCreate).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ vendor_id: '0x0bda', product_id: '0xf179' }),
-    }));
-    expect(mockSourceCreate).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ url: null }),
-    }));
-    expect(mockIssueCreateMany).toHaveBeenCalledWith({
-      data: [{
-        reported_device_id: BigInt(1),
-        description: 'Connection drops',
-      }],
-    });
-    expect(mockNameCreateMany).toHaveBeenCalledWith({
-      data: [{
-        reported_device_id: BigInt(1),
-        vendor_name: 'Alternate vendor',
-        product_name: 'Alternate name',
-      }],
+    expect(mockReportCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        user_id: 'user',
+        reason: 'New device',
+        sources: {
+          create: {
+            source_type: 'observation',
+            name: '',
+            url: null,
+            form_report: {
+              create: {
+                url: 'localhost',
+                collected_at: expect.any(Date),
+                payload: expect.any(String),
+              },
+            },
+          },
+        },
+        reported_devices: {
+          create: {
+            bus: 'USB',
+            vendor_id: '0x0bda',
+            product_id: '0xf179',
+            reported_vendor: 'Vendor',
+            reported_product: 'Product',
+            reported_driver: 'urtwn',
+            support_status: 'supported',
+            reported_issues: {
+              createMany: { data: [{ description: 'Connection drops' }] },
+            },
+            reported_other_device_names: {
+              createMany: {
+                data: [{ vendor_name: 'Alternate vendor', product_name: 'Alternate name' }],
+              },
+            },
+          },
+        },
+      }),
     });
   });
 
@@ -92,15 +98,16 @@ describe('reportSubmission validation', () => {
     form.set('issue2', 'Device disconnects');
 
     expect((await reportSubmission(form)).ok).toBe(true);
-    expect(mockIssueCreateMany).toHaveBeenCalledWith({
-      data: [
-        { reported_device_id: BigInt(1), description: 'Connection drops' },
-        { reported_device_id: BigInt(1), description: 'Device disconnects' },
-      ],
-    });
+    const createData = mockReportCreate.mock.calls[0][0] as {
+      data: { reported_devices: { create: { reported_issues: { createMany: { data: unknown[] } } } } };
+    };
+    expect(createData.data.reported_devices.create.reported_issues.createMany.data).toEqual([
+      { description: 'Connection drops' },
+      { description: 'Device disconnects' },
+    ]);
   });
 
-  test('bulk creates other device names with at least one non-empty field', async () => {
+  test('nested creates only other names with at least one non-empty field', async () => {
     const form = validForm();
     form.set('numOtherNames', '3');
     form.set('otherNameVendor0', 'Alternate vendor');
@@ -111,12 +118,13 @@ describe('reportSubmission validation', () => {
     form.set('otherNameProduct2', '');
 
     expect((await reportSubmission(form)).ok).toBe(true);
-    expect(mockNameCreateMany).toHaveBeenCalledWith({
-      data: [
-        { reported_device_id: BigInt(1), vendor_name: 'Alternate vendor', product_name: '' },
-        { reported_device_id: BigInt(1), vendor_name: '', product_name: 'Alternate product' },
-      ],
-    });
+    const createData = mockReportCreate.mock.calls[0][0] as {
+      data: { reported_devices: { create: { reported_other_device_names: { createMany: { data: unknown[] } } } } };
+    };
+    expect(createData.data.reported_devices.create.reported_other_device_names.createMany.data).toEqual([
+      { vendor_name: 'Alternate vendor', product_name: '' },
+      { vendor_name: '', product_name: 'Alternate product' },
+    ]);
   });
 
   test.each([

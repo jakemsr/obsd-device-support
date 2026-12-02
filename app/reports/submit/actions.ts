@@ -93,67 +93,53 @@ export async function reportSubmission(formData: FormData): Promise<ActionResult
   }
 
   try {
-    // create parent report
     const report = await prisma.reports.create({
       data: {
         user_id: userId,
-        reason: reason,
+        reason,
+        sources: {
+          create: {
+            source_type,
+            name: source_name,
+            url: source_url,
+            form_report: {
+              create: {
+                url: "localhost",
+                collected_at: new Date(),
+                payload: JSON.stringify(Object.fromEntries(formData.entries())),
+              },
+            },
+          },
+        },
+        reported_devices: {
+          create: {
+            bus,
+            vendor_id,
+            product_id,
+            reported_vendor,
+            reported_product,
+            reported_driver,
+            support_status,
+            reported_issues: {
+              createMany: {
+                data: issues
+                  .filter(issue => issue !== "")
+                  .map(description => ({ description })),
+              },
+            },
+            reported_other_device_names: {
+              createMany: {
+                data: otherNames
+                  .filter(otherName => otherName.vendor || otherName.product)
+                  .map(otherName => ({
+                    vendor_name: otherName.vendor,
+                    product_name: otherName.product,
+                  })),
+              },
+            },
+          },
+        },
       },
-    });
-
-    // create report sources
-    const reportSource = await prisma.report_sources.create({
-      data: {
-        report_id: report.id,
-        source_type: source_type,
-        name: source_name,
-        url: source_url,
-      }
-    });
-
-    // create form_report
-    await prisma.form_reports.create({
-      data: {
-        report_source_id: reportSource.id,
-        url: "localhost",
-        collected_at: new Date(),
-        payload: JSON.stringify(Object.fromEntries(formData.entries())),
-      }
-    });
-
-    // create reported device
-    const reportedDevice = await prisma.reported_devices.create({
-      data: {
-        report_id: report.id,
-        bus: bus,
-        vendor_id: vendor_id,
-        product_id: product_id,
-        reported_vendor: reported_vendor,
-        reported_product: reported_product,
-        reported_driver: reported_driver,
-        support_status: support_status,
-      }
-    });
-
-    // create reported issues
-    await prisma.reported_issues.createMany({
-      data: issues
-        .filter(issue => issue !== "")
-        .map(issue => ({
-          reported_device_id: reportedDevice.id,
-          description: issue,
-        })),
-    });
-
-    // create reported other device names
-    await prisma.reported_other_device_names.createMany({
-      data: otherNames
-        .filter(otherName => otherName.vendor || otherName.product)
-        .map(otherName => ({
-          reported_device_id: reportedDevice.id,
-          vendor_name: otherName.vendor,
-          product_name: otherName.product,
-        })),
     });
 
     return {
