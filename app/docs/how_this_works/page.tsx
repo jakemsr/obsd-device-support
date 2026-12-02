@@ -202,10 +202,10 @@ export default function Page() {
         Since the initial population came directly from the source code,
         most of the devices listed in this database are assumed to be at
         least partially supported by OpenBSD. The support status for these
-        devices is listed as "likely supported." The exact support may vary.
-        More information about OpenBSD driver support can be found in the
-        manual pages for the drivers, which are linked in the <b>Driver</b>
-        listing.
+        devices is listed as <strong>likely supported.</strong> The exact
+        support may vary. More information about OpenBSD driver support
+        can be found in the manual pages for the drivers, which are linked
+        in the <strong>Driver</strong> listing.
       </p>
       <p>
         The devices listed in this database in a secondary role, that
