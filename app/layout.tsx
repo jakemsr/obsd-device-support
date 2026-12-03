@@ -5,11 +5,20 @@ import { Toaster } from "sonner";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 
-
-const customFont = localFont({
-  src: '../public/fonts/Geist-VariableFont_wght.ttf',
-  variable: '--font-custom',
-  display: 'swap',
+const geistSans = localFont({
+  src: [
+    {
+      path: "../public/fonts/Geist-Variable.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+    {
+      path: "../public/fonts/Geist-Italic-Variable.woff2",
+      weight: "100 900",
+      style: "italic",
+    },
+  ],
+  variable: "--font-geist-sans",
 });
 
 export const metadata: Metadata = {
@@ -25,7 +34,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${customFont.variable} h-full antialiased`}
+      className={`${geistSans.variable} h-full antialiased`}
     >
       <body className="min-h-svh flex flex-col">
         <a href="#homepage-main" className="homepage-skip-link">
