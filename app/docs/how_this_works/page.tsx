@@ -32,7 +32,7 @@ export default function Page() {
       <ol className="list-decimal space-y-2 pl-6">
         <li>
           On the <Link href="/" className="text-link hover:underline">homepage</Link>,
-          enter part of a vendor or device name in <strong>Name</strong>. The search
+          enter part of a vendor or device name in <strong>Device name</strong>. The search
           also checks alternate names and ignores capitalization.
         </li>
         <li>
@@ -41,7 +41,7 @@ export default function Page() {
           on its own or combine them.
         </li>
         <li>
-          Select <strong>Search</strong>. Leave <strong>Name</strong> blank to browse
+          Select <strong>Search</strong>. Leave <strong>Device name</strong> blank to browse
           by bus or type. Leave all three fields blank to see all devices.
         </li>
       </ol>
@@ -50,12 +50,13 @@ export default function Page() {
         all buses.
       </p>
       <h2 id="search-results" className="text-center text-lg sm:text-xl md:text-3xl font-bold font-sans mt-4">
-        Reading and filtering search results
+        Reading, filtering, and sorting search results
       </h2>
       <p>
-        The heading shows the search you ran, and the count shows how many rows
-        are currently visible. The list is sorted alphabetically by the displayed
-        name. You can <Link href="/search" className="text-link hover:underline">
+        The heading shows the search you ran. Above the table, the results summary
+        shows the range on the current page and the total after filtering. Each page
+        shows up to 25 results. Use <strong>Previous</strong> and <strong>Next</strong>{" "}
+        below the table to move between pages. You can <Link href="/search" className="text-link hover:underline">
           browse the full list
         </Link> to see these controls with every available bus and device type.
       </p>
@@ -73,17 +74,24 @@ export default function Page() {
         <li><strong>Device Type</strong> shows what the device does. For example, Ethernet devices appear under <code>network/wired</code>.</li>
       </ul>
       <p>
-        Select a row to open the device record and see its support status, known
+        Select a device name to open its record and see its support status, known
         issues, and other product names. When a driver is listed, its name links
-        to the OpenBSD manual page.
+        to the OpenBSD manual page. Use <strong>Back to search results</strong>{" "}
+        to return to the same page with your filters and sort order.
       </p>
       <p>
         The <strong>Filters</strong> panel lists the device types and buses
         found in your search results. All checkboxes start selected. Uncheck
         a value to hide its rows, or check it again to bring them back. You
         can keep several values selected in each group. A row stays visible
-        when both its bus and its device type are selected. The list and
-        count update as you make changes.
+        when both its bus and its device type are selected.
+      </p>
+      <p>
+        Use <strong>Sort by device name</strong> below the filters to choose
+        <strong> Ascending</strong> (the default) or <strong>Descending</strong>{" "}
+        for reverse order. Numbers in names are ordered by value, so
+        Model 2 comes before Model 10 in ascending order. Changing a filter
+        or the sort order returns you to the first page.
       </p>
       <p>
         If the page says <strong>No devices matched</strong>, reselect any
