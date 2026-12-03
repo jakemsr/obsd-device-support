@@ -22,14 +22,14 @@ export default function Header() {
   } = authClient.useSession();
 
   return (
-    <header className="w-full grid grid-cols-4 text-sm sm:text-base py-4 px-4 sm:px-8">
-      <div className="flex col-span-1 items-center justify-start">
+    <header className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 py-4 text-sm sm:px-8 sm:text-base">
+      <div className="flex items-center justify-start">
         <NavDropDown />
       </div>
-      <div className="flex col-span-2 text-center justify-center">
+      <div className="flex justify-center text-center wrap-anywhere">
         <span>OpenBSD Device Support Database</span>
       </div>
-      <div className="flex col-span-1 items-center justify-end">
+      <div className="flex items-center justify-end">
         {session ? (
           <SignOut />
         ) : (
