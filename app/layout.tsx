@@ -28,6 +28,9 @@ export default function RootLayout({
       className={`${customFont.variable} h-full antialiased`}
     >
       <body className="min-h-svh flex flex-col">
+        <a href="#homepage-main" className="homepage-skip-link">
+          Skip to main content
+        </a>
         <Header />
         {children}
         <Footer />

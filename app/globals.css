@@ -52,3 +52,39 @@ body {
     padding: 2px 4px;
   }
 }
+
+.homepage-skip-link {
+  display: none;
+}
+
+body:has(#homepage-main) .homepage-skip-link {
+  display: block;
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--background);
+  color: var(--foreground);
+  text-decoration: underline;
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
+}
+
+body:has(#homepage-main) :is(a, button, input, select):focus-visible,
+dialog :is(a, button, input):focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+#homepage-main :is(input, select),
+dialog input {
+  border-color: #6b7280;
+  min-height: 2.25rem;
+}
+
+#homepage-main input::placeholder {
+  color: #4b5563;
+}
