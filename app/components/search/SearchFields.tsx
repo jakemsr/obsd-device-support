@@ -44,8 +44,10 @@ const getBusTypes = unstable_cache(
 
 
 export default async function SearchFields() {
-  const deviceTypes = await getDeviceTypes();
-  const busTypes = await getBusTypes();
+  const [deviceTypes, busTypes] = await Promise.all([
+    getDeviceTypes(),
+    getBusTypes(),
+  ]);
 
   return (
     <>
