@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Button, LoadingSpinner } from "./Button"
 
@@ -42,6 +42,13 @@ interface LoginModalProps {
 
 const LoginModal = ({ onModalClose }: LoginModalProps) => {
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -50,6 +57,10 @@ const LoginModal = ({ onModalClose }: LoginModalProps) => {
   const [authenticating, setAuthenticating] = useState<SignInMode>(SignInMode.none);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (message) headingRef.current?.focus();
+  }, [message]);
 
   const handleClick = async (mode: SignInMode) => {
     setError(null);
@@ -119,7 +130,7 @@ const LoginModal = ({ onModalClose }: LoginModalProps) => {
           break;
         default:
           setSignMode(SignInMode.email);
-          onModalClose();
+          dialogRef.current?.close();
           break;
       }
     }
@@ -128,140 +139,121 @@ const LoginModal = ({ onModalClose }: LoginModalProps) => {
 
 
   return (
-    <div
-      className="fixed top-0 left-0 w-screen h-screen bg-black/75 flex justify-center items-center z-1000"
-      onClick={onModalClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="login-title"
+      onClose={onModalClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+      className="m-auto max-h-[calc(100%-2rem)] w-96 max-w-[calc(100%-2rem)] overflow-auto rounded-lg border bg-background text-foreground backdrop:bg-black/75"
     >
-      {message ? (
-        <div className="border-2 rounded-lg w-96 flex flex-col items-center justify-center bg-black"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="p-3 w-full flex justify-between">
-            <div className="text-black px-2">X</div>
-            <div>
-              <h2 className="text-lg font-bold text-center capitalize">
-                {signMode}
-              </h2>
-            </div>
-            <Button onClick={onModalClose}>
-              X
-            </Button>
-          </div>
-          <div className="w-full px-4 pb-2 text-center">
-            {message}
-          </div>
+      <div className="flex flex-col items-center">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 p-3">
+          <h2 id="login-title" ref={headingRef} tabIndex={-1} className="text-lg font-bold">
+            {signMode === SignInMode.signUp ? "Sign Up" : signMode === SignInMode.passwordReset ? "Password Reset" : "Login"}
+          </h2>
+          <Button onClick={() => dialogRef.current?.close()}>Close</Button>
         </div>
+        {message ? (
+          <p className="px-4 pb-3 text-center">{message}</p>
+        ) : (
+          <>
+            {error && <p role="alert" className="px-4 text-error">{error}</p>}
 
-      ) : (
-        <div className="border-2 rounded-lg w-96 flex flex-col items-center justify-center bg-black"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="p-3 w-full flex justify-between">
-            <div className="text-black px-2">X</div>
-            <div>
-              <h2 className="text-lg font-bold text-center">
-                {signMode === SignInMode.signUp ? "Sign Up" : "Login"}
-              </h2>
-            </div>
-            <Button onClick={onModalClose}>
-              X
-            </Button>
-          </div>
-
-          {error && <div className="px-4 text-red-400">{error}</div>}
-
-          {signMode !== SignInMode.signUp && (
-            <>
-              <div className="mt-2">
-                <SignInButton
-                  mode={SignInMode.GitHub}
-                  handleClick={handleClick}
-                  authenticating={authenticating}
-                />
-              </div>
-              <div className="flex items-center mt-2 px-4 w-full">
-                <div className="grow border-t border-gray-300"></div>
-                <span className="shrink mx-2">OR</span>
-                <div className="grow border-t border-gray-300"></div>
-              </div>
-            </>
-          )}
-          <div className="my-2 grid grid-cols-4 px-4 w-full gap-2 items-center">
-            {signMode === SignInMode.signUp && (
+            {signMode !== SignInMode.signUp && (
               <>
-                <div className="col-span-1">
-                  First Name
-                </div>
-                <div className="col-span-3">
-                  <input
-                    type="text"
-                    name="firstName"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    className="border-2 rounded-md p-1 mt-1"
+                <div className="mt-2">
+                  <SignInButton
+                    mode={SignInMode.GitHub}
+                    handleClick={handleClick}
+                    authenticating={authenticating}
                   />
                 </div>
-                <div className="col-span-1">
-                  Last Name
-                </div>
-                <div className="col-span-3">
-                  <input
-                    type="text"
-                    name="lastName"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    className="border-2 rounded-md p-1 mt-1"
-                  />
+                <div className="flex items-center mt-2 px-4 w-full">
+                  <div className="grow border-t border-gray-300"></div>
+                  <span className="shrink mx-2">OR</span>
+                  <div className="grow border-t border-gray-300"></div>
                 </div>
               </>
             )}
-            <div className="col-span-1">
-              Email
+            <div className="my-2 grid grid-cols-4 px-4 w-full gap-2 items-center">
+              {signMode === SignInMode.signUp && (
+                <>
+                  <label htmlFor="login-firstName" className="col-span-1">First Name</label>
+                  <div className="col-span-3">
+                    <input
+                      type="text"
+                      id="login-firstName"
+                      name="firstName"
+                      autoComplete="given-name"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      className="mt-1 w-full rounded-md border-2 p-1"
+                    />
+                  </div>
+                  <label htmlFor="login-lastName" className="col-span-1">Last Name</label>
+                  <div className="col-span-3">
+                    <input
+                      type="text"
+                      id="login-lastName"
+                      name="lastName"
+                      autoComplete="family-name"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      className="mt-1 w-full rounded-md border-2 p-1"
+                    />
+                  </div>
+                </>
+              )}
+              <label htmlFor="login-email" className="col-span-1">Email</label>
+              <div className="col-span-3">
+                <input
+                  type="email"
+                  id="login-email"
+                  name="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 w-full rounded-md border-2 p-1"
+                />
+              </div>
+              <label htmlFor="login-password" className="col-span-1">Password</label>
+              <div className="col-span-3">
+                <input
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  autoComplete={signMode === SignInMode.signUp ? "new-password" : "current-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-1 w-full rounded-md border-2 p-1"
+                />
+              </div>
             </div>
-            <div className="col-span-3">
-              <input
-                type="email"
-                name="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="border-2 rounded-md p-1 mt-1"
-              />
-            </div>
-            <div className="col-span-1">
-              Password
-            </div>
-            <div className="col-span-3">
-              <input
-                type="password"
-                name="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="border-2 rounded-md p-1 mt-1"
-              />
-            </div>
-          </div>
-          <SignInButton
-            mode={signMode}
-            handleClick={handleClick}
-            authenticating={authenticating}
-          />
-          <div className="mt-2">
-            <span onClick={() => { setError(""); setSignMode(signMode === SignInMode.signUp ? SignInMode.email : SignInMode.signUp) }} className="cursor-pointer">
-              {signMode === SignInMode.signUp ? "Already have an account? Sign In" : "Don't have an account? Sign Up"}
-            </span>
-          </div>
-          <div className="my-2">
-            Forgot Password?
             <SignInButton
-              mode={SignInMode.passwordReset}
+              mode={signMode}
               handleClick={handleClick}
               authenticating={authenticating}
             />
-          </div>
-        </div>
-      )}
-    </div>
+            <div className="mt-2">
+              <button type="button" onClick={() => { setError(null); setSignMode(signMode === SignInMode.signUp ? SignInMode.email : SignInMode.signUp); }} className="min-h-6 text-link underline">
+                {signMode === SignInMode.signUp ? "Already have an account? Sign In" : "Don't have an account? Sign Up"}
+              </button>
+            </div>
+            <div className="my-2">
+              Forgot Password?
+              <SignInButton
+                mode={SignInMode.passwordReset}
+                handleClick={handleClick}
+                authenticating={authenticating}
+              />
+            </div>
+          </>
+        )}
+      </div>
+    </dialog>
   );
-}
+};
 
 export default LoginModal;
