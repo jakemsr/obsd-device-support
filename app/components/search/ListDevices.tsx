@@ -6,7 +6,7 @@ import DeviceListEntry from "@/app/components/search/DeviceListEntry";
 import type { DeviceListEntryProps, FullDeviceInfo } from "@/lib/local-types";
 
 const PAGE_SIZE = 25;
-const paginationLinkClass = "rounded px-2 py-1 text-link underline focus-visible:outline-2 focus-visible:outline-offset-2";
+const paginationLinkClass = "rounded px-2 py-1 text-link underline";
 
 interface ListDevicesProps {
   devices: FullDeviceInfo[];
@@ -24,6 +24,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const excludedBuses = new Set(searchParams.getAll("excludeBus"));
   const excludedDevTypes = new Set(searchParams.getAll("excludeDeviceType"));
+  const descending = searchParams.get("sort") === "desc";
 
   function updateFilter(filter: "excludeBus" | "excludeDeviceType", name: string, checked: boolean) {
     const params = new URLSearchParams(window.location.search);
@@ -32,6 +33,20 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
     } else {
       params.append(filter, name);
     }
+    resetToFirstPage(params);
+  }
+
+  function updateSort(order: string) {
+    const params = new URLSearchParams(window.location.search);
+    if (order === "desc") {
+      params.set("sort", order);
+    } else {
+      params.delete("sort");
+    }
+    resetToFirstPage(params);
+  }
+
+  function resetToFirstPage(params: URLSearchParams) {
     params.delete("page");
     window.history.replaceState(null, "", resultsUrl(params));
   }
@@ -107,7 +122,10 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
 
   const sortedEntries = deviceListEntries
     .filter(({ bus, devType }) => !excludedBuses.has(bus) && !excludedDevTypes.has(devType))
-    .toSorted((a, b) => a.name.localeCompare(b.name));
+    .toSorted((a, b) => {
+      const order = a.name.localeCompare(b.name, undefined, { numeric: true });
+      return descending ? -order : order;
+    });
 
   const total = sortedEntries.length;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -123,7 +141,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
   ].filter(({ page }) => page >= 1 && page <= lastPage);
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:px-8">
+    <div className="search-results flex flex-col gap-4 px-4 py-4 sm:flex-row sm:px-8">
       {devices.length > 0 && (
         <div className="flex shrink-0 flex-col gap-2 sm:w-40">
           <h2 className="font-semibold">Filters</h2>
@@ -142,6 +160,17 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
               ))}
             </fieldset>
           ))}
+          <label className="flex flex-col gap-1">
+            Sort by device name
+            <select
+              className="rounded border border-foreground bg-background px-2 py-1"
+              value={descending ? "desc" : "asc"}
+              onChange={(event) => updateSort(event.target.value)}
+            >
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </label>
         </div>
       )}
 
@@ -153,6 +182,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
           {total === 0
             ? "No devices matched."
             : `Showing ${start + 1}–${start + pageEntries.length} of ${total} ${total === 1 ? "result" : "results"}.`}
+            {total > 0 && <span className="sr-only"> Sorted by device name, {descending ? "descending" : "ascending"}.</span>}
         </p>
         {total > 0 && (
           <table aria-labelledby="device-search-results" className="w-full table-fixed text-left text-sm wrap-anywhere sm:text-base">
