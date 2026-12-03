@@ -7,7 +7,7 @@ export default function DeviceListEntry({ name, bus, devType, vid, pid, href }: 
   return (
     <tr className="border-b border-foreground">
       <th scope="row" className={`${cellClass} font-normal`}>
-        <Link href={href} className="text-link underline focus-visible:outline-2 focus-visible:outline-offset-2">
+        <Link href={href} className="text-link underline">
           {name}
         </Link>
       </th>
