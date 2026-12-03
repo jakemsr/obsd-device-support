@@ -16,14 +16,14 @@ export default async function Search({
 
   return (
     <>
-      <div className="text-center text-lg md:text-2xl font-bold mx-4 mt-4">
+      <h1 className="text-center text-lg md:text-2xl font-bold mx-4 mt-4">
         Listing
         {bus && bus !== "" ? ` ${bus}` : ""}
         {!bus && !devType ? " all" : ""}
         &nbsp;devices
         {devType && devType !== "" ? ` of type ${devType}` : ""}
         {search && search !== "" ? ` matching "${search}"` : ""}
-      </div>
+      </h1>
 
       <Suspense fallback={<div className="flex items-center justify-center font-bold m-8">Loading devices...</div>}>
         <SearchDevices search={search} bus={bus} devType={devType} />
