@@ -3,7 +3,7 @@ import { ReactEventHandler } from "react";
 
 export const LoadingSpinner = () => {
   return (
-    <div className="inline-block mr-2 h-6 w-6 animate-spin rounded-full border-4 border-gray-200 border-t-transparent"></div>
+    <span aria-hidden="true" className="mr-2 inline-block h-6 w-6 rounded-full border-4 border-gray-200 border-t-transparent motion-safe:animate-spin" />
   )  
 }
 
@@ -20,7 +20,7 @@ export const Button = ({ onClick, children, disabled, type }: ButtonProps) => {
       onClick={onClick}
       disabled={disabled}
       type={type}
-      className="flex items-center justify-center text-sm sm:text-base px-2 py-1 bg-blue-500 text-white rounded hover:scale-105 transition-transform duration-200"
+      className="flex min-h-9 items-center justify-center rounded bg-blue-700 px-2 py-1 text-sm text-white hover:bg-blue-800 sm:text-base"
     >
       {children}
     </button>
