@@ -49,19 +49,19 @@ export default async function SearchFields() {
 
   return (
     <>
-      <div className="mt-4">
-        <form action="/search" method="get" className="flex flex-col md:flex-row items-center gap-2">
-          <div className="flex gap-2 items-center">
-            <label htmlFor="search">Name</label>
+      <div className="mt-4 w-full">
+        <form action="/search" method="get" role="search" aria-labelledby="device-search-heading" className="flex flex-wrap items-end justify-center gap-3">
+          <div className="flex min-w-0 max-w-full grow basis-56 flex-col gap-1 sm:grow-0">
+            <label htmlFor="search">Device name</label>
             <input
               type="text"
               id="search"
               name="search"
               placeholder="Search a device name..."
-              autoFocus
+              className="w-full"
             />
           </div>
-          <div className="flex gap-2 items-center">
+          <div className="flex min-w-0 max-w-full flex-col gap-1">
             <label htmlFor="bus">Bus</label>
             <select
               id="bus"
@@ -75,7 +75,7 @@ export default async function SearchFields() {
               ))}
             </select>
           </div>
-          <div className="flex gap-2 items-center">
+          <div className="flex min-w-0 max-w-full flex-col gap-1">
 
             <label htmlFor="devType">Type</label>
             <select
@@ -98,20 +98,21 @@ export default async function SearchFields() {
         </form>
 
       </div>
-      <div className="mt-4 text-sm">
-        Quick Search:&nbsp;
-        {deviceTypes.map((deviceType, index) => (
-          <span key={deviceType}>
-            <Link
-              href={`/search?devType=${encodeURIComponent(deviceType)}`}
-              className="text-link hover:underline"
-            >
-              {deviceType}
-            </Link>
-            {index < deviceTypes.length - 1 && " | "}
-          </span>
-        ))}
-      </div>
+      <nav aria-labelledby="quick-search-heading" className="mt-4 w-full max-w-4xl text-center text-sm">
+        <h2 id="quick-search-heading" className="mb-1 font-semibold">Quick search by device type</h2>
+        <ul role="list" className="flex flex-wrap justify-center gap-x-3 gap-y-1">
+          {deviceTypes.map((deviceType) => (
+            <li key={deviceType}>
+              <Link
+                href={`/search?devType=${encodeURIComponent(deviceType)}`}
+                className="inline-flex min-h-6 min-w-6 items-center justify-center text-link underline"
+              >
+                {deviceType}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </>
   );
 }
