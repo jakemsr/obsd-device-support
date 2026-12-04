@@ -3,13 +3,13 @@ import { useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import DeviceListEntry from "@/app/components/search/DeviceListEntry";
-import type { DeviceListEntryProps, FullDeviceInfo } from "@/lib/local-types";
+import type { DeviceListEntryProps, SearchDeviceInfo } from "@/lib/local-types";
 
 const PAGE_SIZE = 25;
 const paginationLinkClass = "rounded px-2 py-1 text-link underline";
 
 interface ListDevicesProps {
-  devices: FullDeviceInfo[];
+  devices: SearchDeviceInfo[];
   search: string;
 }
 
@@ -64,7 +64,7 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
 
   const deviceListEntries: DeviceListEntryProps[] = devices.flatMap((device) => {
     const searchTerms = search ? search.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean) : [];
-    const vendorName = device.vendors.name ?? "";
+    const vendorName = device.vendors?.name ?? "";
     const canonicalName = `${vendorName} ${device.name}`;
     const canonicalFields = [vendorName, device.name].map((field) => field.toLocaleLowerCase());
     const canonicalMatches = searchTerms.every((term) =>
@@ -81,8 +81,8 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
       name: canonicalName,
       bus: device.bus,
       devType: device.drivers?.dev_type ?? "unknown",
-      vid: device.bus === "USB" ? device.vendors.usb_id || "" : device.vendors.pci_id || "",
-      pid: device.product_id,
+      vid: device.bus === "USB" ? device.vendors?.usb_id ?? "" : device.vendors?.pci_id ?? "",
+      pid: device.product_id ?? "",
     };
 
     const alternateEntries = matchingOtherNames.map((otherName) => ({
@@ -90,8 +90,8 @@ export default function ListDevices({ devices, search }: ListDevicesProps) {
         id: device.id,
         bus: device.bus,
         devType: device.drivers?.dev_type ?? "unknown",
-        vid: device.bus === "USB" ? device.vendors.usb_id || "" : device.vendors.pci_id || "",
-        pid: device.product_id,
+        vid: device.bus === "USB" ? device.vendors?.usb_id ?? "" : device.vendors?.pci_id ?? "",
+        pid: device.product_id ?? "",
       }));
 
     if (searchTerms.length === 0) {

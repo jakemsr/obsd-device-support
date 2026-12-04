@@ -1,14 +1,14 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import type { ActionResult, FullDeviceInfo } from "@/lib/local-types";
+import type { ActionResult, SearchDeviceInfo } from "@/lib/local-types";
 
 
 export async function searchDevices(
   search: string,
   bus: string,
   devType: string
-): Promise<ActionResult<FullDeviceInfo[]>> {
+): Promise<ActionResult<SearchDeviceInfo[]>> {
 
   const searchTerms = search
     ? search.trim().split(/\s+/).filter(Boolean)
@@ -74,19 +74,22 @@ export async function searchDevices(
     : baseWhere;
 
   try {
-    const devices: FullDeviceInfo[] = await prisma.devices.findMany({
+    const devices: SearchDeviceInfo[] = await prisma.devices.findMany({
       where: queryWhere,
       orderBy: [
         { name: "asc" },
         { vendors: { name: "asc" } },
         { product_id: "asc" },
       ],
-      include: {
-        vendors: true,
-        drivers: true,
-        other_device_names: true,
-        issues: true,
-      },
+      select: {
+        id: true,
+        name: true,
+        bus: true,
+        product_id: true,
+        vendors: { select: { name: true, usb_id: true, pci_id: true } },
+        drivers: { select: { dev_type: true } },
+        other_device_names: { select: { vendor_name: true, device_name: true } },
+      }
     });
     return { ok: true, data: devices };
   } catch {

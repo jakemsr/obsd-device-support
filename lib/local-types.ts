@@ -19,6 +19,18 @@ export type FullDeviceInfo = Prisma.devicesGetPayload<{
   },
 }>;
 
+export type SearchDeviceInfo = Prisma.devicesGetPayload<{
+  select: {
+    id: true;
+    name: true;
+    bus: true;
+    product_id: true;
+    vendors: { select: { name: true; usb_id: true; pci_id: true } };
+    drivers: { select: { dev_type: true } };
+    other_device_names: { select: { vendor_name: true; device_name: true } };
+  };
+}>;
+
 export type DeviceListEntryProps = {
   id: bigint;
   name: string;
