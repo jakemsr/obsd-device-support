@@ -6,7 +6,7 @@ import SearchFieldsSkeleton from "@/app/components/search/SearchFieldsSkeleton";
 export default function Home() {
 
   return (
-    <main id="homepage-main" tabIndex={-1} className="mt-auto flex min-w-0 flex-col items-center justify-center px-4">
+    <main id="main-content" tabIndex={-1} className="mt-auto flex min-w-0 flex-col items-center justify-center px-4">
       <h1 className="text-xl sm:text-2xl md:text-4xl font-bold mb-8 text-center font-sans">
         OpenBSD Device Support Database
       </h1>

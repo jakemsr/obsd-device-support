@@ -53,11 +53,11 @@ body {
   }
 }
 
-.homepage-skip-link {
+.skip-link {
   display: none;
 }
 
-body:has(#homepage-main) .homepage-skip-link {
+body:has(#main-content) .skip-link {
   display: block;
   position: fixed;
   inset-block-start: 0.5rem;
@@ -73,19 +73,19 @@ body:has(#homepage-main) .homepage-skip-link {
   }
 }
 
-body:has(#homepage-main) :is(a, button, input, select):focus-visible,
+body:has(#main-content) :is(a, button, input, select):focus-visible,
 .search-results :is(a, input, select):focus-visible,
 dialog :is(a, button, input):focus-visible {
   outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
 
-#homepage-main :is(input, select),
+#main-content :is(input, select),
 dialog input {
   border-color: #6b7280;
   min-height: 2.25rem;
 }
 
-#homepage-main input::placeholder {
+#main-content input::placeholder {
   color: #4b5563;
 }

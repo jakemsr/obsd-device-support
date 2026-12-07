@@ -44,129 +44,82 @@ export default async function DeviceCard({ id }: { id: string }) {
   });
 
   if (!device) {
-    return (
-      <div>
-        Device not found
-      </div>
-    );
+    return <p>Device not found</p>;
   }
 
+  const status = support[device.support_status];
+  const vendorId = device.bus === "PCI" ? device.vendors?.pci_id : device.vendors?.usb_id;
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 gap-x-16 max-w-fit">
-      <div className="grid grid-cols-3 gap-x-2">
-        <div className="font-bold">
-          Vendor:
+    <div className="grid gap-4 wrap-anywhere">
+      <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-[minmax(0,max-content)_minmax(0,max-content)]">
+        <div>
+          <dt className="font-bold">Vendor</dt>
+          <dd>{device.vendors?.name ?? "Unknown"}</dd>
         </div>
-        <div className="col-span-2">
-          {device.vendors?.name}
+        <div>
+          <dt className="font-bold">Product</dt>
+          <dd>{device.name}</dd>
         </div>
-        <div className="font-bold">
-          Product:
+        <div>
+          <dt className="font-bold">Vendor ID</dt>
+          <dd>{vendorId || "Unknown"}</dd>
         </div>
-        <div className="col-span-2">
-          {device.name}
+        <div>
+          <dt className="font-bold">Product ID</dt>
+          <dd>{device.product_id}</dd>
         </div>
-        <div className="font-bold">
-          Driver:
+        <div>
+          <dt className="font-bold">Bus</dt>
+          <dd>{device.bus}</dd>
         </div>
-        <div className="col-span-2">
-          {device.drivers ? (
-          <Link
-            href={`https://man.openbsd.org/${device.drivers?.name}.4`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-link hover:underline"
-          >
-            <span>{device.drivers?.name}</span>
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4"
-              viewBox="0 0 20 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M7.5 4.5H15.5V12.5M15.5 4.5L4.5 15.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
-          ) : (<span className="text-error">None</span>)}
+        <div>
+          <dt className="font-bold">Driver</dt>
+          <dd>
+            {device.drivers ? (
+              <Link
+                href={`https://man.openbsd.org/${device.drivers.name}.4`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link underline"
+              >
+                {device.drivers.name}
+                <span className="sr-only"> (manual opens in a new tab)</span>
+              </Link>
+            ) : "None"}
+          </dd>
         </div>
-      </div>
+        <div>
+          <dt className="font-bold">Support Status</dt>
+          <dd className={status.color}>{status.words}</dd>
+        </div>
+      </dl>
 
-      <div className="grid grid-cols-3 gap-x-2">
-        <div className="font-bold">
-          Bus:
-        </div>
-        <div className="col-span-2">
-          {device.bus}
-        </div>
-        <div className="font-bold">
-          Vendor ID:
-        </div>
-        <div className="col-span-2">
-          {device.bus === "PCI" ? device.vendors?.pci_id ?? "" : device.vendors?.usb_id ?? ""}
-        </div>
-        <div className="font-bold">
-          Product ID:
-        </div>
-        <div className="col-span-2">
-          {device.product_id}
-        </div>
-      </div>
+      <section>
+        <h2 className="mb-1 font-bold">Known Issues</h2>
+        {device.issues.length === 0 ? (
+          <p>No known issues</p>
+        ) : (
+          <ul className="list-disc space-y-2 ps-6">
+            {device.issues.map(issue => (
+              <li key={issue.id}>{issue.description}</li>
+            ))}
+          </ul>
+        )}
+      </section>
 
-      <div className="col-span-1 sm:col-span-2">
-        <span className="font-bold">
-          Support Status:&nbsp;
-        </span>
-        <span className={`
-          ${support[device.support_status].color}
-        `}>
-          {support[device.support_status].words}
-        </span>
-      </div>
-
-      <div className="col-span-1 sm:col-span-2">
-        <div className="font-bold">
-          Known Issues:
-        </div>
-        <div className="px-4">
-          {device.issues.length === 0 ? (
-            <span>No known issues</span>
-          ) : (
-          device.issues.map(issue => (
-            <div
-              key={issue.id}
-              className="mb-2"
-            >
-              {issue.description}
-            </div>
-          )))}
-        </div>
-      </div>
-
-      <div className="col-span-1 sm:col-span-2">
-        <div className="font-bold">
-          Products using this VID/PID:
-        </div>
-        <div className="px-4">
-          {device.other_device_names.length === 0 ? (
-            <span>No known other names</span>
-          ) : (
-          device.other_device_names.map((otherName) => (
-            <div
-              key={otherName.id}
-              className="mb-2"
-            >
-              {otherName.vendor_name} {otherName.device_name}
-            </div>
-          )))}
-        </div>
-      </div>
+      <section>
+        <h2 className="mb-1 font-bold">Products using this VID/PID</h2>
+        {device.other_device_names.length === 0 ? (
+          <p>No known other names</p>
+        ) : (
+          <ul className="list-disc space-y-2 ps-6">
+            {device.other_device_names.map(otherName => (
+              <li key={otherName.id}>{otherName.vendor_name} {otherName.device_name}</li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
