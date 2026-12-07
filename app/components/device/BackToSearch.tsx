@@ -17,7 +17,7 @@ export default function BackToSearch({ href }: { href: string }) {
     <Link
       href={href}
       prefetch={false}
-      className="inline-block mb-4 text-link hover:underline"
+      className="mb-4 inline-flex min-h-9 items-center gap-1 text-link underline"
       onNavigate={(event) => {
         const navigation = (window as WindowWithNavigation).navigation;
         const index = navigation?.currentEntry?.index ?? -1;
@@ -36,7 +36,7 @@ export default function BackToSearch({ href }: { href: string }) {
         }
       }}
     >
-      &larr; Back to search results
+      <span aria-hidden="true">&larr;</span> Back to search results
     </Link>
   );
 }
