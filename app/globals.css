@@ -5,7 +5,7 @@
   --foreground: #171717;
   --link: oklch(48.8% 0.243 264.376);
   --supported: oklch(52.7% 0.154 150.069);
-  --partial: oklch(68.1% 0.162 75.834);
+  --partial: var(--color-amber-800);
   --unsupported: oklch(57.7% 0.245 27.325);
   --unknown: oklch(44.6% 0.03 256.802);
   --likely: oklch(53.2% 0.157 131.589);
