@@ -34,7 +34,7 @@ interface LinkButtonProps {
 export const LinkButton = ({ children }: LinkButtonProps) => {
   return (
     <div
-      className="flex items-center justify-center text-sm sm:text-base p-2 bg-blue-500 text-white rounded hover:scale-105 transition-transform duration-200"
+      className="flex min-h-9 items-center justify-center wrap-anywhere rounded bg-blue-700 p-2 text-sm text-white hover:bg-blue-800 sm:text-base"
     >
       {children}
     </div>
