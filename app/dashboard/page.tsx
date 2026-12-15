@@ -9,7 +9,7 @@ export default async function Page() {
 
   if (!currentUser) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-dvh">
+      <div className="flex flex-col items-center justify-center m-auto">
         <h1>
           Dashboard
         </h1>
