@@ -64,13 +64,13 @@ const EditReview = ({ review }: EditReviewProps) => {
               />
             </div>
             <div className="font-bold">
-              Completed:
+              Review Completed:
             </div>
             <div className="col-span-2">
               <input type="checkbox" name="completed" defaultChecked={review.completed_at !== null} />
             </div>
             <div className="font-bold">
-              Status:
+              Report Status:
             </div>
             <div className="col-span-2">
               <select name="reportStatus" defaultValue={review.report.status ?? ""} >
