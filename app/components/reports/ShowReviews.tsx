@@ -1,3 +1,4 @@
+import { latestVerifications } from "@/app/report-reviews/verification-data";
 import type { AuthSession, ReportReview } from "@/lib/local-types";
 import StartReviewButton from '@/app/components/report-reviews/StartReviewButton';
 import { getCachedReport } from './getCachedReport';
@@ -30,6 +31,10 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
     session?.user.role === roles.editor &&
     report && userId !== report.user_id &&
     reviews.every(review => review.reviewer.id !== userId);
+
+  const latest = await latestVerifications(addReview ? report.reported_devices.flatMap(
+    device => device.reported_other_device_names.map(name => name.id)
+  ) : []);
 
   return (
     <div className="mt-4">
@@ -99,6 +104,7 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
               checks={report.reported_devices.flatMap(device =>
                 device.reported_other_device_names.map(name => ({
                   id: name.id,
+                  latest: latest.get(name.id),
                   name: `${name.vendor_name} ${name.product_name}`.trim(),
                   device: `${device.bus} ${device.vendor_id}:${device.product_id}`,
                 }))

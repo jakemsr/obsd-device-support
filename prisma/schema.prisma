@@ -215,8 +215,8 @@ model reported_name_verifications {
   reported_other_name_id BigInt
   search_provider        String                               @default("brave")
   search_query           String
-  model                  String
-  prompt_version         Int
+  model                  String?
+  prompt_version         Int?
   created_at             DateTime                             @default(now()) @db.Timestamptz(6)
   sources                reported_name_verification_sources[]
   reported_name          reported_other_device_names          @relation(fields: [reported_other_name_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -233,8 +233,8 @@ model reported_name_verification_sources {
   title           String?
   hostname        String?
   snippets        Json
-  assessment      source_assessment
-  explanation     String
+  assessment      source_assessment?
+  explanation     String?
   verification    reported_name_verifications @relation(fields: [verification_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([verification_id, source_id])

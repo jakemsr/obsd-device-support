@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model reported_name_verifications
@@ -204,8 +204,8 @@ export type Reported_name_verificationsGroupByOutputType = {
   reported_other_name_id: bigint
   search_provider: string
   search_query: string
-  model: string
-  prompt_version: number
+  model: string | null
+  prompt_version: number | null
   created_at: Date
   _count: Reported_name_verificationsCountAggregateOutputType | null
   _avg: Reported_name_verificationsAvgAggregateOutputType | null
@@ -237,8 +237,8 @@ export type reported_name_verificationsWhereInput = {
   reported_other_name_id?: Prisma.BigIntFilter<"reported_name_verifications"> | bigint | number
   search_provider?: Prisma.StringFilter<"reported_name_verifications"> | string
   search_query?: Prisma.StringFilter<"reported_name_verifications"> | string
-  model?: Prisma.StringFilter<"reported_name_verifications"> | string
-  prompt_version?: Prisma.IntFilter<"reported_name_verifications"> | number
+  model?: Prisma.StringNullableFilter<"reported_name_verifications"> | string | null
+  prompt_version?: Prisma.IntNullableFilter<"reported_name_verifications"> | number | null
   created_at?: Prisma.DateTimeFilter<"reported_name_verifications"> | Date | string
   sources?: Prisma.Reported_name_verification_sourcesListRelationFilter
   reported_name?: Prisma.XOR<Prisma.Reported_other_device_namesScalarRelationFilter, Prisma.reported_other_device_namesWhereInput>
@@ -249,8 +249,8 @@ export type reported_name_verificationsOrderByWithRelationInput = {
   reported_other_name_id?: Prisma.SortOrder
   search_provider?: Prisma.SortOrder
   search_query?: Prisma.SortOrder
-  model?: Prisma.SortOrder
-  prompt_version?: Prisma.SortOrder
+  model?: Prisma.SortOrderInput | Prisma.SortOrder
+  prompt_version?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   sources?: Prisma.reported_name_verification_sourcesOrderByRelationAggregateInput
   reported_name?: Prisma.reported_other_device_namesOrderByWithRelationInput
@@ -264,8 +264,8 @@ export type reported_name_verificationsWhereUniqueInput = Prisma.AtLeast<{
   reported_other_name_id?: Prisma.BigIntFilter<"reported_name_verifications"> | bigint | number
   search_provider?: Prisma.StringFilter<"reported_name_verifications"> | string
   search_query?: Prisma.StringFilter<"reported_name_verifications"> | string
-  model?: Prisma.StringFilter<"reported_name_verifications"> | string
-  prompt_version?: Prisma.IntFilter<"reported_name_verifications"> | number
+  model?: Prisma.StringNullableFilter<"reported_name_verifications"> | string | null
+  prompt_version?: Prisma.IntNullableFilter<"reported_name_verifications"> | number | null
   created_at?: Prisma.DateTimeFilter<"reported_name_verifications"> | Date | string
   sources?: Prisma.Reported_name_verification_sourcesListRelationFilter
   reported_name?: Prisma.XOR<Prisma.Reported_other_device_namesScalarRelationFilter, Prisma.reported_other_device_namesWhereInput>
@@ -276,8 +276,8 @@ export type reported_name_verificationsOrderByWithAggregationInput = {
   reported_other_name_id?: Prisma.SortOrder
   search_provider?: Prisma.SortOrder
   search_query?: Prisma.SortOrder
-  model?: Prisma.SortOrder
-  prompt_version?: Prisma.SortOrder
+  model?: Prisma.SortOrderInput | Prisma.SortOrder
+  prompt_version?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.reported_name_verificationsCountOrderByAggregateInput
   _avg?: Prisma.reported_name_verificationsAvgOrderByAggregateInput
@@ -294,8 +294,8 @@ export type reported_name_verificationsScalarWhereWithAggregatesInput = {
   reported_other_name_id?: Prisma.BigIntWithAggregatesFilter<"reported_name_verifications"> | bigint | number
   search_provider?: Prisma.StringWithAggregatesFilter<"reported_name_verifications"> | string
   search_query?: Prisma.StringWithAggregatesFilter<"reported_name_verifications"> | string
-  model?: Prisma.StringWithAggregatesFilter<"reported_name_verifications"> | string
-  prompt_version?: Prisma.IntWithAggregatesFilter<"reported_name_verifications"> | number
+  model?: Prisma.StringNullableWithAggregatesFilter<"reported_name_verifications"> | string | null
+  prompt_version?: Prisma.IntNullableWithAggregatesFilter<"reported_name_verifications"> | number | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"reported_name_verifications"> | Date | string
 }
 
@@ -303,8 +303,8 @@ export type reported_name_verificationsCreateInput = {
   id?: bigint | number
   search_provider?: string
   search_query: string
-  model: string
-  prompt_version: number
+  model?: string | null
+  prompt_version?: number | null
   created_at?: Date | string
   sources?: Prisma.reported_name_verification_sourcesCreateNestedManyWithoutVerificationInput
   reported_name: Prisma.reported_other_device_namesCreateNestedOneWithoutReportedNameVerificationsInput
@@ -315,8 +315,8 @@ export type reported_name_verificationsUncheckedCreateInput = {
   reported_other_name_id: bigint | number
   search_provider?: string
   search_query: string
-  model: string
-  prompt_version: number
+  model?: string | null
+  prompt_version?: number | null
   created_at?: Date | string
   sources?: Prisma.reported_name_verification_sourcesUncheckedCreateNestedManyWithoutVerificationInput
 }
@@ -325,8 +325,8 @@ export type reported_name_verificationsUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   search_provider?: Prisma.StringFieldUpdateOperationsInput | string
   search_query?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
-  prompt_version?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prompt_version?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sources?: Prisma.reported_name_verification_sourcesUpdateManyWithoutVerificationNestedInput
   reported_name?: Prisma.reported_other_device_namesUpdateOneRequiredWithoutReportedNameVerificationsNestedInput
@@ -337,8 +337,8 @@ export type reported_name_verificationsUncheckedUpdateInput = {
   reported_other_name_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   search_provider?: Prisma.StringFieldUpdateOperationsInput | string
   search_query?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
-  prompt_version?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prompt_version?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sources?: Prisma.reported_name_verification_sourcesUncheckedUpdateManyWithoutVerificationNestedInput
 }
@@ -348,8 +348,8 @@ export type reported_name_verificationsCreateManyInput = {
   reported_other_name_id: bigint | number
   search_provider?: string
   search_query: string
-  model: string
-  prompt_version: number
+  model?: string | null
+  prompt_version?: number | null
   created_at?: Date | string
 }
 
@@ -357,8 +357,8 @@ export type reported_name_verificationsUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   search_provider?: Prisma.StringFieldUpdateOperationsInput | string
   search_query?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
-  prompt_version?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prompt_version?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -367,8 +367,8 @@ export type reported_name_verificationsUncheckedUpdateManyInput = {
   reported_other_name_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   search_provider?: Prisma.StringFieldUpdateOperationsInput | string
   search_query?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
-  prompt_version?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prompt_version?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -471,6 +471,14 @@ export type reported_name_verificationsUncheckedUpdateManyWithoutReported_nameNe
   deleteMany?: Prisma.reported_name_verificationsScalarWhereInput | Prisma.reported_name_verificationsScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type reported_name_verificationsCreateNestedOneWithoutSourcesInput = {
   create?: Prisma.XOR<Prisma.reported_name_verificationsCreateWithoutSourcesInput, Prisma.reported_name_verificationsUncheckedCreateWithoutSourcesInput>
   connectOrCreate?: Prisma.reported_name_verificationsCreateOrConnectWithoutSourcesInput
@@ -489,8 +497,8 @@ export type reported_name_verificationsCreateWithoutReported_nameInput = {
   id?: bigint | number
   search_provider?: string
   search_query: string
-  model: string
-  prompt_version: number
+  model?: string | null
+  prompt_version?: number | null
   created_at?: Date | string
   sources?: Prisma.reported_name_verification_sourcesCreateNestedManyWithoutVerificationInput
 }
@@ -499,8 +507,8 @@ export type reported_name_verificationsUncheckedCreateWithoutReported_nameInput 
   id?: bigint | number
   search_provider?: string
   search_query: string
-  model: string
-  prompt_version: number
+  model?: string | null
+  prompt_version?: number | null
   created_at?: Date | string
   sources?: Prisma.reported_name_verification_sourcesUncheckedCreateNestedManyWithoutVerificationInput
 }
@@ -539,8 +547,8 @@ export type reported_name_verificationsScalarWhereInput = {
   reported_other_name_id?: Prisma.BigIntFilter<"reported_name_verifications"> | bigint | number
   search_provider?: Prisma.StringFilter<"reported_name_verifications"> | string
   search_query?: Prisma.StringFilter<"reported_name_verifications"> | string
-  model?: Prisma.StringFilter<"reported_name_verifications"> | string
-  prompt_version?: Prisma.IntFilter<"reported_name_verifications"> | number
+  model?: Prisma.StringNullableFilter<"reported_name_verifications"> | string | null
+  prompt_version?: Prisma.IntNullableFilter<"reported_name_verifications"> | number | null
   created_at?: Prisma.DateTimeFilter<"reported_name_verifications"> | Date | string
 }
 
@@ -548,8 +556,8 @@ export type reported_name_verificationsCreateWithoutSourcesInput = {
   id?: bigint | number
   search_provider?: string
   search_query: string
-  model: string
-  prompt_version: number
+  model?: string | null
+  prompt_version?: number | null
   created_at?: Date | string
   reported_name: Prisma.reported_other_device_namesCreateNestedOneWithoutReportedNameVerificationsInput
 }
@@ -559,8 +567,8 @@ export type reported_name_verificationsUncheckedCreateWithoutSourcesInput = {
   reported_other_name_id: bigint | number
   search_provider?: string
   search_query: string
-  model: string
-  prompt_version: number
+  model?: string | null
+  prompt_version?: number | null
   created_at?: Date | string
 }
 
@@ -584,8 +592,8 @@ export type reported_name_verificationsUpdateWithoutSourcesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   search_provider?: Prisma.StringFieldUpdateOperationsInput | string
   search_query?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
-  prompt_version?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prompt_version?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reported_name?: Prisma.reported_other_device_namesUpdateOneRequiredWithoutReportedNameVerificationsNestedInput
 }
@@ -595,8 +603,8 @@ export type reported_name_verificationsUncheckedUpdateWithoutSourcesInput = {
   reported_other_name_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   search_provider?: Prisma.StringFieldUpdateOperationsInput | string
   search_query?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
-  prompt_version?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prompt_version?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -604,8 +612,8 @@ export type reported_name_verificationsCreateManyReported_nameInput = {
   id?: bigint | number
   search_provider?: string
   search_query: string
-  model: string
-  prompt_version: number
+  model?: string | null
+  prompt_version?: number | null
   created_at?: Date | string
 }
 
@@ -613,8 +621,8 @@ export type reported_name_verificationsUpdateWithoutReported_nameInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   search_provider?: Prisma.StringFieldUpdateOperationsInput | string
   search_query?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
-  prompt_version?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prompt_version?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sources?: Prisma.reported_name_verification_sourcesUpdateManyWithoutVerificationNestedInput
 }
@@ -623,8 +631,8 @@ export type reported_name_verificationsUncheckedUpdateWithoutReported_nameInput 
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   search_provider?: Prisma.StringFieldUpdateOperationsInput | string
   search_query?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
-  prompt_version?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prompt_version?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sources?: Prisma.reported_name_verification_sourcesUncheckedUpdateManyWithoutVerificationNestedInput
 }
@@ -633,8 +641,8 @@ export type reported_name_verificationsUncheckedUpdateManyWithoutReported_nameIn
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   search_provider?: Prisma.StringFieldUpdateOperationsInput | string
   search_query?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
-  prompt_version?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prompt_version?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -738,8 +746,8 @@ export type $reported_name_verificationsPayload<ExtArgs extends runtime.Types.Ex
     reported_other_name_id: bigint
     search_provider: string
     search_query: string
-    model: string
-    prompt_version: number
+    model: string | null
+    prompt_version: number | null
     created_at: Date
   }, ExtArgs["result"]["reported_name_verifications"]>
   composites: {}
