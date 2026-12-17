@@ -36,7 +36,11 @@ export const reviewVerifications = cache(async (reportId: bigint) => {
   const records = await prisma.reported_name_verifications.findMany({
     where: {
       reported_name: {
-        reported_device: { report_id: reportId },
+        report_element_status: "current",
+        reported_device: {
+          report_id: reportId,
+          report_element_status: "current",
+        },
       },
     },
     orderBy: [{ created_at: "desc" }, { id: "desc" }],
