@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, expect, jest, test } from "@jest/globals";
 
+const mockTransition = jest.fn<(args: unknown) => object>();
 const mockUser = jest.fn<() => object>();
 const mockClaim = jest.fn<(args: unknown) => object>();
 const mockRead = jest.fn<() => object>();
@@ -10,6 +11,7 @@ const mockAssess = jest.fn<(...args: unknown[]) => object>();
 
 jest.mock("@/lib/check-user-auth", () => ({ getCurrentUser: mockUser }));
 jest.mock("@/lib/prisma", () => ({
+  reports: { updateMany: mockTransition },
   reported_other_device_names: {
     findFirst: mockClaim,
   },
@@ -31,6 +33,7 @@ const id = BigInt(1);
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockTransition.mockReturnValue({ count: 1 });
   mockUser.mockReturnValue({ role: "editor", id: "editor" });
   mockClaim.mockReturnValue({
     vendor_name: "Example", product_name: "Adapter",
@@ -51,6 +54,23 @@ test("allow open reviews while excluding self-reviews and completed reviews", as
       reportReviews: { none: { reviewer_id: "editor", completed_at: { not: null } } },
     } } },
   });
+});
+
+test("transitions only the eligible pending report before reading IDs and calling Brave", async () => {
+  await actions.searchName(id);
+  expect(mockTransition.mock.calls[0][0]).toMatchObject({
+    where: {
+      user_id: { not: "editor" },
+      status: "pending",
+      reported_devices: { some: {
+        report_element_status: "current",
+        reported_other_device_names: { some: { id, report_element_status: "current" } },
+      } },
+    },
+    data: { status: "under_review" },
+  });
+  expect(mockTransition.mock.invocationCallOrder[0]).toBeLessThan(mockClaim.mock.invocationCallOrder[0]);
+  expect(mockClaim.mock.invocationCallOrder[0]).toBeLessThan(mockSearch.mock.invocationCallOrder[0]);
 });
 
 test("search saves snippets without asking OpenAI", async () => {
@@ -132,6 +152,7 @@ test("invalid source references leave evidence unchanged", async () => {
 test("non-editors cannot use either provider", async () => {
   mockUser.mockReturnValue({ role: "user" });
   expect(await actions.searchName(id)).toHaveProperty("error");
+  expect(mockTransition).not.toHaveBeenCalled();
   expect(await actions.assessName(id, saved.id)).toHaveProperty("error");
   expect(mockSearch).not.toHaveBeenCalled();
   expect(mockAssess).not.toHaveBeenCalled();

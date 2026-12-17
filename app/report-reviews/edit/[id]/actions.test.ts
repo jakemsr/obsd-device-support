@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, jest, test } from "@jest/globals";
 
-const mockGetCurrentUser = jest.fn<() => Promise<{ role: string } | null>>();
+const mockGetCurrentUser = jest.fn<() => Promise<{ role: string; id: string } | null>>();
 const mockReviewUpdate = jest.fn<(args: unknown) => Promise<object>>();
 const mockRefresh = jest.fn();
 
@@ -19,7 +19,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockGetCurrentUser.mockResolvedValue({ role: "editor" });
+  mockGetCurrentUser.mockResolvedValue({ id: "editor-id", role: "editor" });
   mockReviewUpdate.mockResolvedValue({});
 });
 
@@ -38,7 +38,7 @@ describe("updateReview validation", () => {
       data: "Successfully updated review",
     });
     expect(mockReviewUpdate).toHaveBeenCalledWith({
-      where: { id: BigInt(123) },
+      where: { id: BigInt(123), reviewer_id: "editor-id", completed_at: null },
       data: {
         notes: "Review notes",
         completed_at: null,
@@ -48,13 +48,22 @@ describe("updateReview validation", () => {
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
+  test("a pending status on a saved review becomes under review", async () => {
+    const form = validFormData();
+    form.set("reportStatus", "pending");
+    expect((await updateReview(form)).ok).toBe(true);
+    expect(mockReviewUpdate.mock.calls[0][0]).toMatchObject({
+      data: { report: { update: { status: "under_review" } } },
+    });
+  });
+
   test("sets completed_at when the checkbox is checked", async () => {
     const formData = validFormData();
     formData.set("completed", "on");
 
     expect((await updateReview(formData)).ok).toBe(true);
     expect(mockReviewUpdate).toHaveBeenCalledWith({
-      where: { id: BigInt(123) },
+      where: { id: BigInt(123), reviewer_id: "editor-id", completed_at: null },
       data: {
         notes: "Review notes",
         completed_at: expect.any(Date),
@@ -91,7 +100,7 @@ describe("updateReview validation", () => {
   });
 
   test("denies non-editors before validating", async () => {
-    mockGetCurrentUser.mockResolvedValue({ role: "user" });
+    mockGetCurrentUser.mockResolvedValue({ id: "editor-id", role: "user" });
     const formData = validFormData();
     formData.delete("reviewId");
 

@@ -37,9 +37,11 @@ export default function DeviceNameCheck({ id, name, device, latest, onSaved }: N
         if ("error" in response) return showError();
         setResult(response.data);
         onSaved?.();
-        router.refresh();
       } catch {
         showError();
+      } finally {
+        // Starting a search can change the report status even if Brave fails.
+        router.refresh();
       }
     });
   }

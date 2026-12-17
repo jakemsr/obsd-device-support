@@ -12,7 +12,9 @@ const mockIssuesUpdateMany = jest.fn<(args: unknown) => Promise<object>>();
 const mockNameCreate = jest.fn<(args: unknown) => Promise<{ id: bigint }>>();
 const mockNameUpdate = jest.fn<(args: unknown) => Promise<object>>();
 const mockNamesUpdateMany = jest.fn<(args: unknown) => Promise<object>>();
+const mockLock = jest.fn<(args: unknown) => Promise<{ count: number }>>();
 type TransactionClient = {
+  reports: { updateMany: typeof mockLock };
   report_sources: { create: typeof mockSourceCreate; update: typeof mockSourceUpdate };
   reported_devices: { create: typeof mockDeviceCreate; update: typeof mockDeviceUpdate };
   reported_issues: {
@@ -70,7 +72,9 @@ beforeEach(() => {
   mockNameCreate.mockResolvedValue({ id: BigInt(456) });
   mockNameUpdate.mockResolvedValue({});
   mockNamesUpdateMany.mockResolvedValue({});
+  mockLock.mockResolvedValue({ count: 1 });
   mockTransaction.mockImplementation(callback => callback({
+    reports: { updateMany: mockLock },
     report_sources: { create: mockSourceCreate, update: mockSourceUpdate },
     reported_devices: { create: mockDeviceCreate, update: mockDeviceUpdate },
     reported_issues: {
@@ -106,6 +110,17 @@ describe("updateReportedOtherDeviceNames validation", () => {
     return formData;
   }
 
+  test("blocks edits when the owner no longer has a pending report", async () => {
+    mockLock.mockResolvedValueOnce({ count: 0 });
+    expect((await updateReportedOtherDeviceNames(validNamesFormData())).ok).toBe(false);
+    expect(mockLock.mock.calls[0][0]).toMatchObject({
+      where: { user_id: "user", status: "pending", reported_devices: { some: { id: BigInt(12), report_element_status: "current" } } },
+    });
+    expect(mockNameCreate).not.toHaveBeenCalled();
+    expect(mockNameUpdate).not.toHaveBeenCalled();
+    expect(mockRefresh).not.toHaveBeenCalled();
+  });
+
   test("supersedes, removes, and adds names while ignoring empty new entries", async () => {
     expect(await updateReportedOtherDeviceNames(validNamesFormData())).toEqual({
       ok: true, data: "Reported other device names updated successfully",
@@ -119,7 +134,7 @@ describe("updateReportedOtherDeviceNames validation", () => {
     });
     expect(mockNameUpdate).toHaveBeenCalledTimes(2);
     expect(mockNameUpdate).toHaveBeenNthCalledWith(1, {
-      where: { id: BigInt(21) },
+      where: { id: BigInt(21), reported_device_id: BigInt(12), report_element_status: "current" },
       data: {
         report_element_status: "superseded",
         report_element_status_updated_at: expect.any(Date),
@@ -127,10 +142,10 @@ describe("updateReportedOtherDeviceNames validation", () => {
       },
     });
     expect(mockNameUpdate).toHaveBeenNthCalledWith(2, {
-      where: { id: BigInt(22) },
+      where: { id: BigInt(22), reported_device_id: BigInt(12), report_element_status: "current" },
       data: { report_element_status: "removed", report_element_status_updated_at: expect.any(Date) },
     });
-    expect(mockTransaction).toHaveBeenCalledTimes(2);
+    expect(mockTransaction).toHaveBeenCalledTimes(1);
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
@@ -211,6 +226,17 @@ describe("updateReportedIssues validation", () => {
     return formData;
   }
 
+  test("blocks edits when the owner no longer has a pending report", async () => {
+    mockLock.mockResolvedValueOnce({ count: 0 });
+    expect((await updateReportedIssues(validIssuesFormData())).ok).toBe(false);
+    expect(mockLock.mock.calls[0][0]).toMatchObject({
+      where: { user_id: "user", status: "pending", reported_devices: { some: { id: BigInt(12), report_element_status: "current" } } },
+    });
+    expect(mockIssueCreate).not.toHaveBeenCalled();
+    expect(mockIssueUpdate).not.toHaveBeenCalled();
+    expect(mockRefresh).not.toHaveBeenCalled();
+  });
+
   test("supersedes, removes, and adds issues while ignoring empty new entries", async () => {
     expect(await updateReportedIssues(validIssuesFormData())).toEqual({
       ok: true, data: "Reported issues updated successfully",
@@ -224,7 +250,7 @@ describe("updateReportedIssues validation", () => {
     });
     expect(mockIssueUpdate).toHaveBeenCalledTimes(2);
     expect(mockIssueUpdate).toHaveBeenNthCalledWith(1, {
-      where: { id: BigInt(21) },
+      where: { id: BigInt(21), reported_device_id: BigInt(12), report_element_status: "current" },
       data: {
         report_element_status: "superseded",
         report_element_status_updated_at: expect.any(Date),
@@ -232,10 +258,10 @@ describe("updateReportedIssues validation", () => {
       },
     });
     expect(mockIssueUpdate).toHaveBeenNthCalledWith(2, {
-      where: { id: BigInt(22) },
+      where: { id: BigInt(22), reported_device_id: BigInt(12), report_element_status: "current" },
       data: { report_element_status: "removed", report_element_status_updated_at: expect.any(Date) },
     });
-    expect(mockTransaction).toHaveBeenCalledTimes(2);
+    expect(mockTransaction).toHaveBeenCalledTimes(1);
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
@@ -316,6 +342,17 @@ describe("updateReportedDevice validation", () => {
     return formData;
   }
 
+  test("blocks edits when the owner no longer has a pending report", async () => {
+    mockLock.mockResolvedValueOnce({ count: 0 });
+    expect((await updateReportedDevice(validDeviceFormData())).ok).toBe(false);
+    expect(mockLock.mock.calls[0][0]).toMatchObject({
+      where: { user_id: "user", status: "pending", id: BigInt(123) },
+    });
+    expect(mockDeviceCreate).not.toHaveBeenCalled();
+    expect(mockDeviceUpdate).not.toHaveBeenCalled();
+    expect(mockRefresh).not.toHaveBeenCalled();
+  });
+
   test("normalizes device IDs and moves related entries to the new device", async () => {
     expect(await updateReportedDevice(validDeviceFormData())).toEqual({
       ok: true,
@@ -334,7 +371,7 @@ describe("updateReportedDevice validation", () => {
       },
     });
     expect(mockDeviceUpdate).toHaveBeenCalledWith({
-      where: { id: BigInt(12) },
+      where: { id: BigInt(12), report_id: BigInt(123), report_element_status: "current" },
       data: {
         report_element_status: "superseded",
         report_element_status_updated_at: expect.any(Date),
@@ -342,11 +379,11 @@ describe("updateReportedDevice validation", () => {
       },
     });
     expect(mockIssuesUpdateMany).toHaveBeenCalledWith({
-      where: { id: { in: [BigInt(21), BigInt(22)] } },
+      where: { reported_device_id: BigInt(12), report_element_status: "current", id: { in: [BigInt(21), BigInt(22)] } },
       data: { reported_device_id: BigInt(456) },
     });
     expect(mockNamesUpdateMany).toHaveBeenCalledWith({
-      where: { id: { in: [BigInt(31)] } },
+      where: { reported_device_id: BigInt(12), report_element_status: "current", id: { in: [BigInt(31)] } },
       data: { reported_device_id: BigInt(456) },
     });
     expect(mockTransaction).toHaveBeenCalledTimes(1);
@@ -366,10 +403,10 @@ describe("updateReportedDevice validation", () => {
       data: expect.objectContaining({ reported_vendor: null, reported_product: "", reported_driver: null }),
     }));
     expect(mockIssuesUpdateMany).toHaveBeenCalledWith({
-      where: { id: { in: [] } }, data: { reported_device_id: BigInt(456) },
+      where: { reported_device_id: BigInt(12), report_element_status: "current", id: { in: [] } }, data: { reported_device_id: BigInt(456) },
     });
     expect(mockNamesUpdateMany).toHaveBeenCalledWith({
-      where: { id: { in: [] } }, data: { reported_device_id: BigInt(456) },
+      where: { reported_device_id: BigInt(12), report_element_status: "current", id: { in: [] } }, data: { reported_device_id: BigInt(456) },
     });
   });
 
@@ -447,6 +484,17 @@ describe("updateReportSource validation", () => {
     return formData;
   }
 
+  test("blocks edits when the owner no longer has a pending report", async () => {
+    mockLock.mockResolvedValueOnce({ count: 0 });
+    expect((await updateReportSource(validSourceFormData())).ok).toBe(false);
+    expect(mockLock.mock.calls[0][0]).toMatchObject({
+      where: { user_id: "user", status: "pending", id: BigInt(123) },
+    });
+    expect(mockSourceCreate).not.toHaveBeenCalled();
+    expect(mockSourceUpdate).not.toHaveBeenCalled();
+    expect(mockRefresh).not.toHaveBeenCalled();
+  });
+
   test("creates a source and supersedes the previous source", async () => {
     expect(await updateReportSource(validSourceFormData())).toEqual({
       ok: true,
@@ -461,7 +509,7 @@ describe("updateReportSource validation", () => {
       },
     });
     expect(mockSourceUpdate).toHaveBeenCalledWith({
-      where: { id: BigInt(12) },
+      where: { id: BigInt(12), report_id: BigInt(123), report_element_status: "current" },
       data: {
         report_element_status: "superseded",
         report_element_status_updated_at: expect.any(Date),
@@ -541,7 +589,7 @@ describe("updateReportStatus validation", () => {
       data: "Report status updated successfully",
     });
     expect(mockUpdate).toHaveBeenCalledWith({
-      where: { id: BigInt(123) },
+      where: { id: BigInt(123), user_id: "user", status: "pending" },
       data: { status: "pending" },
     });
     expect(mockRefresh).toHaveBeenCalledTimes(1);
@@ -555,7 +603,7 @@ describe("updateReportStatus validation", () => {
 
     expect((await updateReportStatus(formData)).ok).toBe(true);
     expect(mockUpdate).toHaveBeenCalledWith({
-      where: { id: BigInt(123) },
+      where: { id: BigInt(123), user_id: "user", status: "pending" },
       data: {
         status: "withdrawn",
         withdrawn_at: expect.any(Date),
@@ -572,7 +620,7 @@ describe("updateReportStatus validation", () => {
 
     expect((await updateReportStatus(formData)).ok).toBe(true);
     expect(mockUpdate).toHaveBeenCalledWith({
-      where: { id: BigInt(123) },
+      where: { id: BigInt(123), user_id: "user", status: "pending" },
       data: {
         status: "withdrawn",
         withdrawn_at: expect.any(Date),
@@ -587,6 +635,8 @@ describe("updateReportStatus validation", () => {
     ["reportId", "1abc"],
     ["newStatus", null],
     ["newStatus", "invalid"],
+    ["newStatus", "resolved"],
+    ["newStatus", "under_review"],
   ])("rejects invalid %s before updating", async (field, value) => {
     const formData = validFormData();
     if (value === null) formData.delete(field);

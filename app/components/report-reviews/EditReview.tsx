@@ -77,8 +77,8 @@ const EditReview = ({ review, verifications, checks }: EditReviewProps) => {
               Report Status:
             </div>
             <div className="col-span-2">
-              <select name="reportStatus" defaultValue={review.report.status ?? ""} >
-                {Object.values(report_status).map(value =>
+              <select name="reportStatus" defaultValue={review.report.status === "pending" ? "under_review" : review.report.status}>
+                {Object.values(report_status).filter(value => value !== "pending").map(value =>
                   <option key={value} value={value}>
                     {value.split("_").join(" ")}
                   </option>

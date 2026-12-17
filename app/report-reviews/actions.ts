@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { ActionResult } from "@/lib/local-types";
-import { getUserId } from "@/lib/check-user-auth";
+import { getCurrentUser } from "@/lib/check-user-auth";
 import prisma from "@/lib/prisma";
 import { formatFieldName, numericId, requiredString } from "@/lib/zod-helpers";
 import { z } from "zod";
@@ -16,7 +16,8 @@ const submitReviewSchema = z.object({
 export async function submitReview(formData: FormData): Promise<ActionResult<string>> {
   const userId = formData.get("userId");
 
-  if (typeof userId !== "string" || !userId || userId !== await getUserId()) {
+  const user = await getCurrentUser();
+  if (user?.role !== "editor" || userId !== user.id) {
     return {
       ok: false,
       error: "Access denied"
@@ -35,12 +36,22 @@ export async function submitReview(formData: FormData): Promise<ActionResult<str
   const { reportId, note } = result.data;
 
   try {
-    await prisma.report_reviews.create({
-      data: {
-        report_id: BigInt(reportId),
-        reviewer_id: userId,
-        notes: note
-      }
+    await prisma.$transaction(async tx => {
+      const id = BigInt(reportId);
+      await tx.reports.updateMany({
+        where: { id, status: "pending", user_id: { not: userId } },
+        data: { status: "under_review" },
+      });
+      await tx.reports.update({
+        where: {
+          id,
+          user_id: { not: userId },
+          reportReviews: { none: { reviewer_id: userId } },
+        },
+        data: {
+          reportReviews: { create: { reviewer_id: userId, notes: note } },
+        },
+      });
     });
   } catch {
     return {

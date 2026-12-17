@@ -1,13 +1,18 @@
 import { beforeAll, beforeEach, describe, expect, jest, test } from "@jest/globals";
 
-const mockGetUserId = jest.fn<() => Promise<string | null>>();
+const mockUser = jest.fn<() => Promise<{ id: string; role: string }>>();
+const mockTransition = jest.fn<(args: unknown) => Promise<object>>();
 const mockReviewCreate = jest.fn<(args: unknown) => Promise<object>>();
 const mockRefresh = jest.fn();
 
-jest.mock("@/lib/check-user-auth", () => ({ getUserId: mockGetUserId }));
+jest.mock("@/lib/check-user-auth", () => ({ getCurrentUser: mockUser }));
 jest.mock("@/lib/prisma", () => ({
   __esModule: true,
-  default: { report_reviews: { create: mockReviewCreate } },
+  default: {
+    $transaction: (callback: (tx: object) => Promise<void>) => callback({
+      reports: { updateMany: mockTransition, update: mockReviewCreate },
+    }),
+  },
 }));
 jest.mock("next/cache", () => ({ refresh: mockRefresh }));
 
@@ -19,7 +24,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockGetUserId.mockResolvedValue("user-123");
+  mockUser.mockResolvedValue({ id: "user-123", role: "editor" });
   mockReviewCreate.mockResolvedValue({});
 });
 
@@ -37,12 +42,17 @@ describe("submitReview validation", () => {
       ok: true,
       data: "Review successfully saved",
     });
+    expect(mockTransition).toHaveBeenCalledWith({
+      where: { id: BigInt(123), status: "pending", user_id: { not: "user-123" } },
+      data: { status: "under_review" },
+    });
     expect(mockReviewCreate).toHaveBeenCalledWith({
-      data: {
-        report_id: BigInt(123),
-        reviewer_id: "user-123",
-        notes: "Review notes",
+      where: {
+        id: BigInt(123),
+        user_id: { not: "user-123" },
+        reportReviews: { none: { reviewer_id: "user-123" } },
       },
+      data: { reportReviews: { create: { reviewer_id: "user-123", notes: "Review notes" } } },
     });
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
@@ -71,8 +81,15 @@ describe("submitReview validation", () => {
     expect(mockRefresh).not.toHaveBeenCalled();
   });
 
+  test("non-editors cannot start a review or change the status", async () => {
+    mockUser.mockResolvedValue({ id: "user-123", role: "user" });
+    expect((await submitReview(validFormData())).ok).toBe(false);
+    expect(mockTransition).not.toHaveBeenCalled();
+    expect(mockReviewCreate).not.toHaveBeenCalled();
+  });
+
   test("denies mismatched users before validating", async () => {
-    mockGetUserId.mockResolvedValue("another-user");
+    mockUser.mockResolvedValue({ id: "another-user", role: "editor" });
     const formData = validFormData();
     formData.delete("reportId");
 

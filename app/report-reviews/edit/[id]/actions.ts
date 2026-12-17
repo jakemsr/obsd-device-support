@@ -38,13 +38,13 @@ export async function updateReview(formData: FormData): Promise<ActionResult<str
 
   try {
     await prisma.report_reviews.update({
-      where: { id: BigInt(reviewId) },
+      where: { id: BigInt(reviewId), reviewer_id: currentUser.id, completed_at: null },
       data: {
         notes,
         completed_at: completed ? new Date() : null,
         report: {
           update: {
-            status: reportStatus
+            status: reportStatus === "pending" ? "under_review" : reportStatus
           }
         }
       },

@@ -11,9 +11,28 @@ import { z } from "zod";
 
 type Result = { data: Verification } | { error: string };
 
-async function getClaim(id: bigint) {
+async function getClaim(id: bigint, startSearch = false) {
   const user = await getCurrentUser();
   if (user?.role !== "editor" || typeof id !== "bigint") return null;
+  const eligibleReport = {
+    user_id: { not: user.id },
+    reportReviews: { none: { reviewer_id: user.id, completed_at: { not: null } } },
+  };
+  if (startSearch) {
+    // Commit the transition before reading the device IDs or contacting Brave.
+    // An in-flight owner edit must finish before we build the query.
+    await prisma.reports.updateMany({
+      where: {
+        ...eligibleReport,
+        status: "pending",
+        reported_devices: { some: {
+          report_element_status: "current",
+          reported_other_device_names: { some: { id, report_element_status: "current" } },
+        } },
+      },
+      data: { status: "under_review" },
+    });
+  }
   const name = await prisma.reported_other_device_names.findFirst({
     where: {
       id,
@@ -21,8 +40,8 @@ async function getClaim(id: bigint) {
       reported_device: {
         report_element_status: "current",
         report: {
-          user_id: { not: user.id },
-          reportReviews: { none: { reviewer_id: user.id, completed_at: { not: null } } },
+          ...eligibleReport,
+          ...(startSearch && { status: { not: "pending" } }),
         },
       },
     },
@@ -34,11 +53,12 @@ async function getClaim(id: bigint) {
 }
 
 export async function searchName(id: bigint): Promise<Result> {
-  const claim = await getClaim(id);
-  if (!claim) return { error: "This name is unavailable for review." };
-  const query = buildQuery(claim.vendor_id, claim.product_id, claim.name, claim.bus);
-  let stage = "retrieve";
+  let stage = "start the review and retrieve";
   try {
+    const claim = await getClaim(id, true);
+    if (!claim) return { error: "This name is unavailable for review." };
+    const query = buildQuery(claim.vendor_id, claim.product_id, claim.name, claim.bus);
+    stage = "retrieve";
     const evidence = buildEvidence(await fetchBraveContext(query));
     stage = "save";
     const record = await prisma.reported_name_verifications.create({
