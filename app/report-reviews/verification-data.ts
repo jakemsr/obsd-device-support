@@ -63,24 +63,3 @@ export const reviewVerifications = cache(async (reportId: bigint) => {
     };
   });
 });
-
-export async function latestVerifications(ids: bigint[]) {
-  const results = new Map<bigint, Verification>();
-  if (!ids.length) return results;
-  const names = await prisma.reported_other_device_names.findMany({
-    where: { id: { in: ids } },
-    select: {
-      id: true,
-      reportedNameVerifications: {
-        orderBy: [{ created_at: "desc" }, { id: "desc" }],
-        take: 1,
-        include: withSources,
-      },
-    },
-  });
-  for (const name of names) {
-    const latest = name.reportedNameVerifications[0];
-    if (latest) results.set(name.id, verificationView(latest));
-  }
-  return results;
-}

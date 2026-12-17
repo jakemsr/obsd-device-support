@@ -1,4 +1,4 @@
-import { latestVerifications, reviewVerifications } from "@/app/report-reviews/verification-data";
+import { reviewVerifications } from "@/app/report-reviews/verification-data";
 import ReviewVerifications from "@/app/components/report-reviews/ReviewVerifications";
 import type { AuthSession, ReportReview } from "@/lib/local-types";
 import StartReviewButton from '@/app/components/report-reviews/StartReviewButton';
@@ -33,14 +33,9 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
     report && userId !== report.user_id &&
     reviews.every(review => review.reviewer.id !== userId);
 
-  const history = report && showReviews.length > 0
-    ? await reviewVerifications(reportId)
-    : [];
-  const latest = addReview && !showReviews.length
-    ? await latestVerifications(report.reported_devices.flatMap(
-        device => device.reported_other_device_names.map(name => name.id)
-      ))
-    : null;
+  // EditReview already displays the report's history alongside its check controls.
+  const editing = editingReviewId !== undefined && session?.user.role === roles.editor;
+  const history = report && !editing ? await reviewVerifications(reportId) : [];
 
   return (
     <div className="mt-4">
@@ -94,7 +89,6 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
                   </Link>
                 </div>
               )}
-              {history.length > 0 && <ReviewVerifications verifications={history} />}
             </div>
           ))}
           </div>
@@ -103,6 +97,7 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
             {reviews.length === 0 && <div>No reviews yet.</div>}
           </>
         )}
+        {history.length > 0 && <ReviewVerifications verifications={history} />}
         {addReview && (
           <div className="mt-4">
             <StartReviewButton
@@ -111,7 +106,7 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
               checks={report.reported_devices.flatMap(device =>
                 device.reported_other_device_names.map(name => ({
                   id: name.id,
-                  latest: latest?.get(name.id) ?? history.find(result => result.nameId === name.id),
+                  latest: history.find(result => result.nameId === name.id),
                   name: `${name.vendor_name} ${name.product_name}`.trim(),
                   device: `${device.bus} ${device.vendor_id}:${device.product_id}`,
                 }))
