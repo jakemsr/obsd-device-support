@@ -1,21 +1,28 @@
 import 'dotenv/config';
-import { argv } from "process";
+import { parseArgs } from "node:util";
 import { buildQuery, fetchBraveContext, buildEvidence, verifyDeviceName, getOverallVerdict } from "../lib/device-name-verification.ts";
 
 async function main() {
 
-  const braveOnly = argv[2] === "--brave-only";
-  const [vendorID, productID, ...nameParts] = argv.slice(braveOnly ? 3 : 2);
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      "brave-only": { type: "boolean" },
+      bus: { type: "string", default: "USB" },
+    },
+  });
+  const bus = values.bus.toUpperCase();
+  const [vendorID, productID, ...nameParts] = positionals;
   const name = nameParts.join(" ");
 
-  if (!vendorID || !productID || !name) {
+  if (!["USB", "PCI"].includes(bus) || !vendorID || !productID || !name) {
     console.error(
-      "Usage: verify-device-names [--brave-only] <vendor-id> <product-id> <device-name>"
+      "Usage: verify-device-names [--brave-only] [--bus USB|PCI] <vendor-id> <product-id> <device-name>"
     );
     process.exit(1);
   }
 
-  const query = buildQuery(vendorID, productID, name);
+  const query = buildQuery(vendorID, productID, name, bus);
   console.log("Query:", query);
 
   const braveContext = await fetchBraveContext(query);
@@ -23,13 +30,14 @@ async function main() {
   console.dir(evidence, { depth: null });
   const count = evidence.reduce((total, source) => total + source.snippets.length, 0);
   console.log(`Brave returned ${count} snippets from ${evidence.length} sources.`);
-  if (braveOnly || !count) return;
+  if (values["brave-only"] || !count) return;
 
   const result = await verifyDeviceName(
     vendorID,
     productID,
     name,
-    evidence
+    evidence,
+    bus
   );
   console.dir(result, { depth: null });
 

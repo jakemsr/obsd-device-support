@@ -46,11 +46,24 @@ test("search saves snippets without asking OpenAI", async () => {
   expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({
     data: {
       reported_other_name_id: id,
-      search_query: expect.stringContaining("1234 5678 Example Adapter"),
+      search_query: expect.stringContaining("USB 1234 5678 Example Adapter"),
       sources: { create: [source] },
     },
   }));
   expect(mockAssess).not.toHaveBeenCalled();
+});
+
+test("search saves only the first five sources in Brave ranking order", async () => {
+  const generic = Array.from({ length: 7 }, (_, index) => ({
+    url: `https://example.org/${index}`, snippets: ["sample"],
+  }));
+  mockSearch.mockReturnValue({ grounding: { generic } });
+  await actions.searchName(id);
+  expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({
+    data: expect.objectContaining({
+      sources: { create: generic.slice(0, 5).map((item, index) => ({ ...item, source_id: index + 1 })) },
+    }),
+  }));
 });
 
 test("assessment uses saved evidence and updates the same verification", async () => {

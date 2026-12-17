@@ -36,7 +36,7 @@ async function getClaim(id: bigint) {
 export async function searchName(id: bigint): Promise<Result> {
   const claim = await getClaim(id);
   if (!claim) return { error: "This name is unavailable for review." };
-  const query = buildQuery(claim.vendor_id, claim.product_id, claim.name);
+  const query = buildQuery(claim.vendor_id, claim.product_id, claim.name, claim.bus);
   let stage = "retrieve";
   try {
     const evidence = buildEvidence(await fetchBraveContext(query));

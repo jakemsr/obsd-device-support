@@ -3,8 +3,10 @@ import OpenAI from "openai";
 export const verificationModel = process.env.DEVICE_VERIFICATION_MODEL || "gpt-5.6-luna";
 export const promptVersion = 1;
 
-export function buildQuery(vendorID: string, productID: string, name: string) {
-  return `${vendorID} ${productID} ${name}`
+const braveSourceLimit = 5;
+
+export function buildQuery(vendorID: string, productID: string, name: string, bus: string) {
+  return `${bus} ${vendorID} ${productID} ${name}`
     + ` NOT site:wikidevi.wi-cat.ru`
     + ` NOT site:techinfodepot.shoutwiki.com`;
 }
@@ -43,8 +45,8 @@ export async function fetchBraveContext(query: string): Promise<BraveContext> {
       },
       body: JSON.stringify({
         q: query,
-        count: 10,
-        maximum_number_of_urls: 10,
+        count: braveSourceLimit,
+        maximum_number_of_urls: braveSourceLimit,
         maximum_number_of_tokens: 4096,
         context_threshold_mode: "strict",
         enable_source_metadata: true,
@@ -75,7 +77,7 @@ export function buildEvidence(braveData: BraveContext): BraveEvidence[] {
   const grounding = braveData.grounding?.generic ?? [];
   const sources = braveData.sources ?? {};
 
-  return grounding.map((item, index) => {
+  return grounding.slice(0, braveSourceLimit).map((item, index) => {
     const metadata = sources[item.url] ?? {};
 
     return {
