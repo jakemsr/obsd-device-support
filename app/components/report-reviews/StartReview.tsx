@@ -8,9 +8,10 @@ import { toast } from "sonner";
 interface StartReviewProps {
   reportId: bigint;
   userId: string;
+  checks: { id: bigint; name: string; device: string }[];
 }
 
-const StartReview = ({ reportId, userId }: StartReviewProps) => {
+const StartReview = ({ reportId, userId, checks }: StartReviewProps) => {
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -25,7 +26,27 @@ const StartReview = ({ reportId, userId }: StartReviewProps) => {
 
   return (
     <div>
-      Start new review
+      <h3 className="font-bold">Start new review</h3>
+      {checks.length > 0 && (
+        <section className="my-4 space-y-2">
+          <h4 className="font-semibold">Device name checks</h4>
+          <p className="text-sm">Automated VID:PID checks are coming soon.</p>
+          <ul className="space-y-2">
+            {checks.map(({ id, name, device }) => (
+              <li key={id} className="flex flex-wrap items-center gap-2">
+                <span className="wrap-anywhere">{name}</span>
+                <code>{device}</code>
+                <div className="opacity-60">
+                  <Button type="button" disabled>
+                    Start check
+                    <span className="sr-only"> for {name} against {device}</span>
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <form onSubmit={handleSubmit}>
         <input type="hidden" name="reportId" value={reportId.toString()} />
         <input type="hidden" name="userId" value={userId} />
