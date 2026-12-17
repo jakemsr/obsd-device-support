@@ -22,7 +22,7 @@ async function getClaim(id: bigint) {
         report_element_status: "current",
         report: {
           user_id: { not: user.id },
-          reportReviews: { none: { reviewer_id: user.id } },
+          reportReviews: { none: { reviewer_id: user.id, completed_at: { not: null } } },
         },
       },
     },

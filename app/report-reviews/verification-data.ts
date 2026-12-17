@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { cache } from "react";
 import type { Prisma } from "@/app/generated/prisma/client";
 import { getOverallVerdict } from "@/lib/device-name-verification";
 import { z } from "zod";
@@ -31,7 +32,7 @@ export function verificationView(record: RecordWithSources) {
 
 export type Verification = ReturnType<typeof verificationView>;
 
-export async function reviewVerifications(reportId: bigint) {
+export const reviewVerifications = cache(async (reportId: bigint) => {
   const records = await prisma.reported_name_verifications.findMany({
     where: {
       reported_name: {
@@ -55,12 +56,13 @@ export async function reviewVerifications(reportId: bigint) {
     const { bus, vendor_id, product_id } = reported_device;
     return {
       ...verificationView(record),
+      nameId: record.reported_other_name_id,
       name: `${vendor_name} ${product_name}`.trim(),
       device: `${bus} ${vendor_id}:${product_id}`,
       createdAt: record.created_at,
     };
   });
-}
+});
 
 export async function latestVerifications(ids: bigint[]) {
   const results = new Map<bigint, Verification>();

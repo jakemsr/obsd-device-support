@@ -13,7 +13,9 @@ export type NameCheck = {
   latest?: Verification;
 };
 
-export default function DeviceNameCheck({ id, name, device, latest }: NameCheck) {
+export default function DeviceNameCheck({ id, name, device, latest, onSaved }: NameCheck & {
+  onSaved?: () => void;
+}) {
   const router = useRouter();
   const [result, setResult] = useState(latest);
   const [failed, setFailed] = useState(false);
@@ -34,6 +36,7 @@ export default function DeviceNameCheck({ id, name, device, latest }: NameCheck)
         const response = action === "search" ? await searchName(id) : await assessName(id, result!.id);
         if ("error" in response) return showError();
         setResult(response.data);
+        onSaved?.();
         router.refresh();
       } catch {
         showError();

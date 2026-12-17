@@ -9,20 +9,20 @@ import { updateReview } from "@/app/report-reviews/edit/[id]/actions";
 import { getMatchedDevices, getReportDevices } from "@/app/reports/[id]/actions"
 import { report_status } from "@/app/generated/prisma/enums";
 import type { reviewVerifications } from "@/app/report-reviews/verification-data";
-import VerificationResult from "./VerificationResult";
+import ReviewVerifications from "./ReviewVerifications";
+import type { NameCheck } from "./DeviceNameCheck";
 
 
 interface EditReviewProps {
   review: ReportReview;
+  checks: NameCheck[];
   verifications: Awaited<ReturnType<typeof reviewVerifications>>;
 }
 
-const EditReview = ({ review, verifications }: EditReviewProps) => {
+const EditReview = ({ review, verifications, checks }: EditReviewProps) => {
 
   const [matchedDevices, setMatchedDevices] = useState<Map<bigint, FullDeviceInfo[]> | null>(null);
   const [loading, setLoading] = useState(false);
-  const [showResults, setShowResults] = useState(false);
-
   useEffect(() => {
     const fetchMatchedDevices = async () => {
       const reportDevices = await getReportDevices(review.report_id);
@@ -133,24 +133,7 @@ const EditReview = ({ review, verifications }: EditReviewProps) => {
             <div>Loading matched devices...</div>
           )}
         </div>
-        {verifications.length > 0 && (
-          <section className="col-span-2 mt-4 min-w-0 space-y-3">
-            <Button type="button" onClick={() => setShowResults(open => !open)}>
-              {showResults ? "Hide verification results" : "View verification results"}
-            </Button>
-            {showResults && verifications.map(result => (
-              <article key={result.id} className="space-y-3 rounded border p-3">
-                <h3 className="font-semibold wrap-anywhere">
-                  {result.name} <code>{result.device}</code>
-                </h3>
-                <time className="text-sm" dateTime={result.createdAt.toISOString()}>
-                  {result.createdAt.toLocaleString()}
-                </time>
-                <VerificationResult result={result} />
-              </article>
-            ))}
-          </section>
-        )}
+        <ReviewVerifications checks={checks} verifications={verifications} />
       </div>
     </div>
   );

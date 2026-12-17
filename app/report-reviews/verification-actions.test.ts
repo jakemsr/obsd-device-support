@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, expect, jest, test } from "@jest/globals";
 
 const mockUser = jest.fn<() => object>();
+const mockClaim = jest.fn<(args: unknown) => object>();
 const mockRead = jest.fn<() => object>();
 const mockCreate = jest.fn<(args: unknown) => object>();
 const mockUpdate = jest.fn<(args: unknown) => object>();
@@ -10,10 +11,7 @@ const mockAssess = jest.fn<(...args: unknown[]) => object>();
 jest.mock("@/lib/check-user-auth", () => ({ getCurrentUser: mockUser }));
 jest.mock("@/lib/prisma", () => ({
   reported_other_device_names: {
-    findFirst: () => ({
-      vendor_name: "Example", product_name: "Adapter",
-      reported_device: { bus: "USB", vendor_id: "1234", product_id: "5678" },
-    }),
+    findFirst: mockClaim,
   },
   reported_name_verifications: { create: mockCreate, findFirst: mockRead, update: mockUpdate },
 }));
@@ -34,11 +32,25 @@ const id = BigInt(1);
 beforeEach(() => {
   jest.clearAllMocks();
   mockUser.mockReturnValue({ role: "editor", id: "editor" });
+  mockClaim.mockReturnValue({
+    vendor_name: "Example", product_name: "Adapter",
+    reported_device: { bus: "USB", vendor_id: "1234", product_id: "5678" },
+  });
   mockSearch.mockReturnValue({ grounding: { generic: [source] } });
   mockRead.mockReturnValue(saved);
   mockCreate.mockReturnValue(saved);
   mockAssess.mockReturnValue({ evidence: [assessment] });
   mockUpdate.mockReturnValue({ ...saved, sources: [{ ...source, ...assessment }] });
+});
+
+test("allow open reviews while excluding self-reviews and completed reviews", async () => {
+  await actions.searchName(id);
+  expect(mockClaim.mock.calls[0][0]).toMatchObject({
+    where: { reported_device: { report: {
+      user_id: { not: "editor" },
+      reportReviews: { none: { reviewer_id: "editor", completed_at: { not: null } } },
+    } } },
+  });
 });
 
 test("search saves snippets without asking OpenAI", async () => {
