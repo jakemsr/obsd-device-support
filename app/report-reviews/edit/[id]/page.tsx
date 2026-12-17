@@ -5,6 +5,7 @@ import { getSessionPromise } from "@/lib/check-user-auth";
 import { AuthSession, ReportReview } from "@/lib/local-types";
 import EditReview from "@/app/components/report-reviews/EditReview";
 import ShowReviews from "@/app/components/reports/ShowReviews";
+import { reviewVerifications } from "@/app/report-reviews/verification-data";
 
 
 export default async function Page({
@@ -55,8 +56,22 @@ export default async function Page({
         />
       </Suspense>
 
-      {review.completed_at === null && <EditReview review={review} />}
+      {review.completed_at === null && (
+        <Suspense fallback={<div>Loading review editor...</div>}>
+          <ReviewEditor review={review} sessionPromise={sessionPromise} />
+        </Suspense>
+      )}
     </div>
   );
 
+}
+
+async function ReviewEditor({ review, sessionPromise }: {
+  review: ReportReview;
+  sessionPromise: Promise<AuthSession | null>;
+}) {
+  const session = await sessionPromise;
+  if (session?.user.role !== "editor") return null;
+  const verifications = await reviewVerifications(review.report_id);
+  return <EditReview review={review} verifications={verifications} />;
 }

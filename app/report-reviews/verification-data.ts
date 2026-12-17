@@ -31,6 +31,37 @@ export function verificationView(record: RecordWithSources) {
 
 export type Verification = ReturnType<typeof verificationView>;
 
+export async function reviewVerifications(reportId: bigint) {
+  const records = await prisma.reported_name_verifications.findMany({
+    where: {
+      reported_name: {
+        reported_device: { report_id: reportId },
+      },
+    },
+    orderBy: [{ created_at: "desc" }, { id: "desc" }],
+    include: {
+      ...withSources,
+      reported_name: {
+        select: {
+          vendor_name: true,
+          product_name: true,
+          reported_device: { select: { bus: true, vendor_id: true, product_id: true } },
+        },
+      },
+    },
+  });
+  return records.map(record => {
+    const { vendor_name, product_name, reported_device } = record.reported_name;
+    const { bus, vendor_id, product_id } = reported_device;
+    return {
+      ...verificationView(record),
+      name: `${vendor_name} ${product_name}`.trim(),
+      device: `${bus} ${vendor_id}:${product_id}`,
+      createdAt: record.created_at,
+    };
+  });
+}
+
 export async function latestVerifications(ids: bigint[]) {
   const results = new Map<bigint, Verification>();
   if (!ids.length) return results;
