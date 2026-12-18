@@ -8,17 +8,21 @@ import { Button, LoadingSpinner } from "@/app/components/Button";
 import { updateReview } from "@/app/report-reviews/edit/[id]/actions";
 import { getMatchedDevices, getReportDevices } from "@/app/reports/[id]/actions"
 import { report_status } from "@/app/generated/prisma/enums";
+import type { reviewVerifications } from "@/app/report-reviews/verification-data";
+import ReviewVerifications from "./ReviewVerifications";
+import type { NameCheck } from "./DeviceNameCheck";
 
 
 interface EditReviewProps {
-  review: ReportReview
+  review: ReportReview;
+  checks: NameCheck[];
+  verifications: Awaited<ReturnType<typeof reviewVerifications>>;
 }
 
-const EditReview = ({ review }: EditReviewProps) => {
+const EditReview = ({ review, verifications, checks }: EditReviewProps) => {
 
   const [matchedDevices, setMatchedDevices] = useState<Map<bigint, FullDeviceInfo[]> | null>(null);
   const [loading, setLoading] = useState(false);
-
   useEffect(() => {
     const fetchMatchedDevices = async () => {
       const reportDevices = await getReportDevices(review.report_id);
@@ -73,8 +77,8 @@ const EditReview = ({ review }: EditReviewProps) => {
               Report Status:
             </div>
             <div className="col-span-2">
-              <select name="reportStatus" defaultValue={review.report.status ?? ""} >
-                {Object.values(report_status).map(value =>
+              <select name="reportStatus" defaultValue={review.report.status === "pending" ? "under_review" : review.report.status}>
+                {Object.values(report_status).filter(value => value !== "pending").map(value =>
                   <option key={value} value={value}>
                     {value.split("_").join(" ")}
                   </option>
@@ -129,6 +133,7 @@ const EditReview = ({ review }: EditReviewProps) => {
             <div>Loading matched devices...</div>
           )}
         </div>
+        <ReviewVerifications checks={checks} verifications={verifications} />
       </div>
     </div>
   );

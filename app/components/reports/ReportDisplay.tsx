@@ -2,7 +2,7 @@ import Link from "next/link";
 import { report_status } from "@/app/generated/prisma/enums";
 import { LinkButton } from "@/app/components/Button";
 import { Suspense } from "react";
-import { getFullReport } from "@/app/reports/[id]/actions";
+import { getCachedReport } from "./getCachedReport";
 import SourceDisplay from "@/app/components/reports/SourceDisplay";
 import ShowReportDevices from "@/app/components/reports/ShowReportDevices";
 import { AuthSession } from "@/lib/local-types";
@@ -15,7 +15,7 @@ interface ReportDisplayProps {
 
 const ReportDisplay = async ({ id, sessionPromise }: ReportDisplayProps) => {
 
-  const result = await getFullReport(id);
+  const result = await getCachedReport(id);
 
   if (!result.ok) {
     return <div>{result.error}</div>;

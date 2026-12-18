@@ -1,6 +1,8 @@
+import { reviewVerifications } from "@/app/report-reviews/verification-data";
+import ReviewVerifications from "@/app/components/report-reviews/ReviewVerifications";
 import type { AuthSession, ReportReview } from "@/lib/local-types";
 import StartReviewButton from '@/app/components/report-reviews/StartReviewButton';
-import { getReportUserId } from '@/app/reports/[id]/actions';
+import { getCachedReport } from './getCachedReport';
 import { LinkButton } from '@/app/components/Button';
 import { roles } from '@/app/generated/prisma/enums';
 import Link from 'next/link';
@@ -22,17 +24,18 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
 
   const userId = session?.user?.id ?? '';
 
-  let reportUserId = '';
-  const result = await getReportUserId(reportId);
-  if (result.ok) {
-    reportUserId = result.data;
-  }
+  const result = await getCachedReport(reportId.toString());
+  const report = result.ok ? result.data : null;
 
   const addReview = userId !== '' &&
     !editingReviewId &&
     session?.user.role === roles.editor &&
-    userId !== reportUserId &&   // can't review own report
+    report && userId !== report.user_id &&
     reviews.every(review => review.reviewer.id !== userId);
+
+  // EditReview already displays the report's history alongside its check controls.
+  const editing = editingReviewId !== undefined && session?.user.role === roles.editor;
+  const history = report && !editing ? await reviewVerifications(reportId) : [];
 
   return (
     <div className="mt-4">
@@ -94,9 +97,21 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
             {reviews.length === 0 && <div>No reviews yet.</div>}
           </>
         )}
+        {history.length > 0 && <ReviewVerifications verifications={history} />}
         {addReview && (
           <div className="mt-4">
-            <StartReviewButton reportId={reportId} userId={userId} />
+            <StartReviewButton
+              reportId={reportId}
+              userId={userId}
+              checks={report.reported_devices.flatMap(device =>
+                device.reported_other_device_names.map(name => ({
+                  id: name.id,
+                  latest: history.find(result => result.nameId === name.id),
+                  name: `${name.vendor_name} ${name.product_name}`.trim(),
+                  device: `${device.bus} ${device.vendor_id}:${device.product_id}`,
+                }))
+              )}
+            />
           </div>
         )}
       </div>

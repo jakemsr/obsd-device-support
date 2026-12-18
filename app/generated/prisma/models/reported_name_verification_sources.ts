@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model reported_name_verification_sources
@@ -215,8 +215,8 @@ export type Reported_name_verification_sourcesGroupByOutputType = {
   title: string | null
   hostname: string | null
   snippets: runtime.JsonValue
-  assessment: $Enums.source_assessment
-  explanation: string
+  assessment: $Enums.source_assessment | null
+  explanation: string | null
   _count: Reported_name_verification_sourcesCountAggregateOutputType | null
   _avg: Reported_name_verification_sourcesAvgAggregateOutputType | null
   _sum: Reported_name_verification_sourcesSumAggregateOutputType | null
@@ -250,8 +250,8 @@ export type reported_name_verification_sourcesWhereInput = {
   title?: Prisma.StringNullableFilter<"reported_name_verification_sources"> | string | null
   hostname?: Prisma.StringNullableFilter<"reported_name_verification_sources"> | string | null
   snippets?: Prisma.JsonFilter<"reported_name_verification_sources">
-  assessment?: Prisma.Enumsource_assessmentFilter<"reported_name_verification_sources"> | $Enums.source_assessment
-  explanation?: Prisma.StringFilter<"reported_name_verification_sources"> | string
+  assessment?: Prisma.Enumsource_assessmentNullableFilter<"reported_name_verification_sources"> | $Enums.source_assessment | null
+  explanation?: Prisma.StringNullableFilter<"reported_name_verification_sources"> | string | null
   verification?: Prisma.XOR<Prisma.Reported_name_verificationsScalarRelationFilter, Prisma.reported_name_verificationsWhereInput>
 }
 
@@ -263,8 +263,8 @@ export type reported_name_verification_sourcesOrderByWithRelationInput = {
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   hostname?: Prisma.SortOrderInput | Prisma.SortOrder
   snippets?: Prisma.SortOrder
-  assessment?: Prisma.SortOrder
-  explanation?: Prisma.SortOrder
+  assessment?: Prisma.SortOrderInput | Prisma.SortOrder
+  explanation?: Prisma.SortOrderInput | Prisma.SortOrder
   verification?: Prisma.reported_name_verificationsOrderByWithRelationInput
 }
 
@@ -280,8 +280,8 @@ export type reported_name_verification_sourcesWhereUniqueInput = Prisma.AtLeast<
   title?: Prisma.StringNullableFilter<"reported_name_verification_sources"> | string | null
   hostname?: Prisma.StringNullableFilter<"reported_name_verification_sources"> | string | null
   snippets?: Prisma.JsonFilter<"reported_name_verification_sources">
-  assessment?: Prisma.Enumsource_assessmentFilter<"reported_name_verification_sources"> | $Enums.source_assessment
-  explanation?: Prisma.StringFilter<"reported_name_verification_sources"> | string
+  assessment?: Prisma.Enumsource_assessmentNullableFilter<"reported_name_verification_sources"> | $Enums.source_assessment | null
+  explanation?: Prisma.StringNullableFilter<"reported_name_verification_sources"> | string | null
   verification?: Prisma.XOR<Prisma.Reported_name_verificationsScalarRelationFilter, Prisma.reported_name_verificationsWhereInput>
 }, "id" | "verification_id_source_id">
 
@@ -293,8 +293,8 @@ export type reported_name_verification_sourcesOrderByWithAggregationInput = {
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   hostname?: Prisma.SortOrderInput | Prisma.SortOrder
   snippets?: Prisma.SortOrder
-  assessment?: Prisma.SortOrder
-  explanation?: Prisma.SortOrder
+  assessment?: Prisma.SortOrderInput | Prisma.SortOrder
+  explanation?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.reported_name_verification_sourcesCountOrderByAggregateInput
   _avg?: Prisma.reported_name_verification_sourcesAvgOrderByAggregateInput
   _max?: Prisma.reported_name_verification_sourcesMaxOrderByAggregateInput
@@ -313,8 +313,8 @@ export type reported_name_verification_sourcesScalarWhereWithAggregatesInput = {
   title?: Prisma.StringNullableWithAggregatesFilter<"reported_name_verification_sources"> | string | null
   hostname?: Prisma.StringNullableWithAggregatesFilter<"reported_name_verification_sources"> | string | null
   snippets?: Prisma.JsonWithAggregatesFilter<"reported_name_verification_sources">
-  assessment?: Prisma.Enumsource_assessmentWithAggregatesFilter<"reported_name_verification_sources"> | $Enums.source_assessment
-  explanation?: Prisma.StringWithAggregatesFilter<"reported_name_verification_sources"> | string
+  assessment?: Prisma.Enumsource_assessmentNullableWithAggregatesFilter<"reported_name_verification_sources"> | $Enums.source_assessment | null
+  explanation?: Prisma.StringNullableWithAggregatesFilter<"reported_name_verification_sources"> | string | null
 }
 
 export type reported_name_verification_sourcesCreateInput = {
@@ -324,8 +324,8 @@ export type reported_name_verification_sourcesCreateInput = {
   title?: string | null
   hostname?: string | null
   snippets: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment: $Enums.source_assessment
-  explanation: string
+  assessment?: $Enums.source_assessment | null
+  explanation?: string | null
   verification: Prisma.reported_name_verificationsCreateNestedOneWithoutSourcesInput
 }
 
@@ -337,8 +337,8 @@ export type reported_name_verification_sourcesUncheckedCreateInput = {
   title?: string | null
   hostname?: string | null
   snippets: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment: $Enums.source_assessment
-  explanation: string
+  assessment?: $Enums.source_assessment | null
+  explanation?: string | null
 }
 
 export type reported_name_verification_sourcesUpdateInput = {
@@ -348,8 +348,8 @@ export type reported_name_verification_sourcesUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   snippets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment?: Prisma.Enumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment
-  explanation?: Prisma.StringFieldUpdateOperationsInput | string
+  assessment?: Prisma.NullableEnumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment | null
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verification?: Prisma.reported_name_verificationsUpdateOneRequiredWithoutSourcesNestedInput
 }
 
@@ -361,8 +361,8 @@ export type reported_name_verification_sourcesUncheckedUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   snippets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment?: Prisma.Enumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment
-  explanation?: Prisma.StringFieldUpdateOperationsInput | string
+  assessment?: Prisma.NullableEnumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment | null
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type reported_name_verification_sourcesCreateManyInput = {
@@ -373,8 +373,8 @@ export type reported_name_verification_sourcesCreateManyInput = {
   title?: string | null
   hostname?: string | null
   snippets: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment: $Enums.source_assessment
-  explanation: string
+  assessment?: $Enums.source_assessment | null
+  explanation?: string | null
 }
 
 export type reported_name_verification_sourcesUpdateManyMutationInput = {
@@ -384,8 +384,8 @@ export type reported_name_verification_sourcesUpdateManyMutationInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   snippets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment?: Prisma.Enumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment
-  explanation?: Prisma.StringFieldUpdateOperationsInput | string
+  assessment?: Prisma.NullableEnumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment | null
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type reported_name_verification_sourcesUncheckedUpdateManyInput = {
@@ -396,8 +396,8 @@ export type reported_name_verification_sourcesUncheckedUpdateManyInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   snippets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment?: Prisma.Enumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment
-  explanation?: Prisma.StringFieldUpdateOperationsInput | string
+  assessment?: Prisma.NullableEnumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment | null
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type Reported_name_verification_sourcesListRelationFilter = {
@@ -503,8 +503,8 @@ export type reported_name_verification_sourcesUncheckedUpdateManyWithoutVerifica
   deleteMany?: Prisma.reported_name_verification_sourcesScalarWhereInput | Prisma.reported_name_verification_sourcesScalarWhereInput[]
 }
 
-export type Enumsource_assessmentFieldUpdateOperationsInput = {
-  set?: $Enums.source_assessment
+export type NullableEnumsource_assessmentFieldUpdateOperationsInput = {
+  set?: $Enums.source_assessment | null
 }
 
 export type reported_name_verification_sourcesCreateWithoutVerificationInput = {
@@ -514,8 +514,8 @@ export type reported_name_verification_sourcesCreateWithoutVerificationInput = {
   title?: string | null
   hostname?: string | null
   snippets: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment: $Enums.source_assessment
-  explanation: string
+  assessment?: $Enums.source_assessment | null
+  explanation?: string | null
 }
 
 export type reported_name_verification_sourcesUncheckedCreateWithoutVerificationInput = {
@@ -525,8 +525,8 @@ export type reported_name_verification_sourcesUncheckedCreateWithoutVerification
   title?: string | null
   hostname?: string | null
   snippets: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment: $Enums.source_assessment
-  explanation: string
+  assessment?: $Enums.source_assessment | null
+  explanation?: string | null
 }
 
 export type reported_name_verification_sourcesCreateOrConnectWithoutVerificationInput = {
@@ -566,8 +566,8 @@ export type reported_name_verification_sourcesScalarWhereInput = {
   title?: Prisma.StringNullableFilter<"reported_name_verification_sources"> | string | null
   hostname?: Prisma.StringNullableFilter<"reported_name_verification_sources"> | string | null
   snippets?: Prisma.JsonFilter<"reported_name_verification_sources">
-  assessment?: Prisma.Enumsource_assessmentFilter<"reported_name_verification_sources"> | $Enums.source_assessment
-  explanation?: Prisma.StringFilter<"reported_name_verification_sources"> | string
+  assessment?: Prisma.Enumsource_assessmentNullableFilter<"reported_name_verification_sources"> | $Enums.source_assessment | null
+  explanation?: Prisma.StringNullableFilter<"reported_name_verification_sources"> | string | null
 }
 
 export type reported_name_verification_sourcesCreateManyVerificationInput = {
@@ -577,8 +577,8 @@ export type reported_name_verification_sourcesCreateManyVerificationInput = {
   title?: string | null
   hostname?: string | null
   snippets: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment: $Enums.source_assessment
-  explanation: string
+  assessment?: $Enums.source_assessment | null
+  explanation?: string | null
 }
 
 export type reported_name_verification_sourcesUpdateWithoutVerificationInput = {
@@ -588,8 +588,8 @@ export type reported_name_verification_sourcesUpdateWithoutVerificationInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   snippets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment?: Prisma.Enumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment
-  explanation?: Prisma.StringFieldUpdateOperationsInput | string
+  assessment?: Prisma.NullableEnumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment | null
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type reported_name_verification_sourcesUncheckedUpdateWithoutVerificationInput = {
@@ -599,8 +599,8 @@ export type reported_name_verification_sourcesUncheckedUpdateWithoutVerification
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   snippets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment?: Prisma.Enumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment
-  explanation?: Prisma.StringFieldUpdateOperationsInput | string
+  assessment?: Prisma.NullableEnumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment | null
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type reported_name_verification_sourcesUncheckedUpdateManyWithoutVerificationInput = {
@@ -610,8 +610,8 @@ export type reported_name_verification_sourcesUncheckedUpdateManyWithoutVerifica
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   snippets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  assessment?: Prisma.Enumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment
-  explanation?: Prisma.StringFieldUpdateOperationsInput | string
+  assessment?: Prisma.NullableEnumsource_assessmentFieldUpdateOperationsInput | $Enums.source_assessment | null
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -691,8 +691,8 @@ export type $reported_name_verification_sourcesPayload<ExtArgs extends runtime.T
     title: string | null
     hostname: string | null
     snippets: runtime.JsonValue
-    assessment: $Enums.source_assessment
-    explanation: string
+    assessment: $Enums.source_assessment | null
+    explanation: string | null
   }, ExtArgs["result"]["reported_name_verification_sources"]>
   composites: {}
 }

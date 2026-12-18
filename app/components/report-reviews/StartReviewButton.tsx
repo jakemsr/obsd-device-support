@@ -4,12 +4,7 @@ import { useState } from 'react'
 import StartReview from "@/app/components/report-reviews/StartReview"
 import { Button } from '@/app/components/Button'
 
-interface StartReviewButtonProps {
-  reportId: bigint;
-  userId: string;
-}
-
-export default function StartReviewButton({ reportId, userId }: StartReviewButtonProps) {
+export default function StartReviewButton(props: React.ComponentProps<typeof StartReview>) {
   const [isLoaded, setIsLoaded] = useState(false)
 
   return (
@@ -21,7 +16,7 @@ export default function StartReviewButton({ reportId, userId }: StartReviewButto
       </Button>
 
       {/* Conditionally render the client component */}
-      {isLoaded && <StartReview reportId={reportId} userId={userId} />}
+      {isLoaded && <StartReview {...props} />}
     </div>
   )
 }
