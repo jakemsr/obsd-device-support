@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 
-export const verificationModel = process.env.DEVICE_VERIFICATION_MODEL || "gpt-5.6-luna";
+export const verificationModel = process.env.DEVICE_VERIFICATION_MODEL || "gpt-6-luna";
 export const promptVersion = 1;
 
 const braveSourceLimit = 5;
