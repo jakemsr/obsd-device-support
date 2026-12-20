@@ -3,7 +3,14 @@
 import { ChangeEvent, Suspense, use, useEffect, useState } from "react";
 import type { ChangeEventHandler } from "react";
 import { toast } from "sonner";
-import type { AuthSession, FullReport, FullReportedDevice, FullDeviceInfo, SourceWithReports } from "@/lib/local-types";
+import type {
+  ActionResult,
+  AuthSession,
+  FullReport,
+  FullReportedDevice,
+  FullDeviceInfo,
+  SourceWithReports
+} from "@/lib/local-types";
 import { report_status, source_type, support_type } from "@/app/generated/prisma/enums";
 import { Button, LoadingSpinner } from "@/app/components/Button";
 import { getMatchedDevices } from '@/app/reports/[id]/actions';
@@ -501,12 +508,12 @@ const EditDevices = ({ report }: EditDevicesProps) => {
 
 
 interface EditReportProps {
-  reportPromise: Promise<FullReport | null>;
+  reportActionPromise: Promise<ActionResult<FullReport | null>>;
   sessionPromise: Promise<AuthSession | null>;
 }
 
-export default function EditReport({ reportPromise, sessionPromise }: EditReportProps) {
-  const report = use(reportPromise);
+export default function EditReport({ reportActionPromise, sessionPromise }: EditReportProps) {
+  const reportResult = use(reportActionPromise);
   const session = use(sessionPromise);
 
   const statusOptions = Object.values(report_status).map((value) => ({
@@ -543,6 +550,12 @@ export default function EditReport({ reportPromise, sessionPromise }: EditReport
       setShowWithdrawnMessage(false);
     }
   };
+
+  if (!reportResult.ok) {
+    return <div>{reportResult.error}</div>;
+  }
+
+  const report = reportResult.data;
 
   if (!report) {
     return <div>Report not found</div>;
