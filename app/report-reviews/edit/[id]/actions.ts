@@ -4,6 +4,7 @@ import { ActionResult } from "@/lib/local-types";
 import prisma from "@/lib/prisma";
 import { report_status } from "@/app/generated/prisma/enums";
 import { refresh } from "next/cache";
+import { redirect, RedirectType } from "next/navigation";
 import { getCurrentUser } from "@/lib/check-user-auth";
 import { formatFieldName, numericId, requiredString } from "@/lib/zod-helpers";
 import { z } from "zod";
@@ -36,9 +37,11 @@ export async function updateReview(formData: FormData): Promise<ActionResult<str
   }
   const { reviewId, notes, completed, reportStatus } = result.data;
 
+  let saved;
   try {
-    await prisma.report_reviews.update({
+    saved = await prisma.report_reviews.update({
       where: { id: BigInt(reviewId), reviewer_id: currentUser.id, completed_at: null },
+      select: { id: true, report_id: true, completed_at: true },
       data: {
         notes,
         completed_at: completed ? new Date() : null,
@@ -57,6 +60,9 @@ export async function updateReview(formData: FormData): Promise<ActionResult<str
     };
   }
 
+  if (saved.completed_at) {
+    redirect(`/reports/${saved.report_id}?completedReview=${saved.id}`, RedirectType.replace);
+  }
   refresh();
 
   return {

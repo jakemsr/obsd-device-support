@@ -109,11 +109,28 @@ test.each([session("owner"), session("editor", "editor")])(
   },
 );
 
-async function renderReviewEditor(viewer: AuthSession | null) {
+async function renderReviewEditor(viewer: AuthSession | null, id = "2") {
   jest.mocked(getSessionPromise).mockResolvedValue(viewer);
   jest.mocked(getFullReport).mockResolvedValue({ ok: true, data: report });
-  return html(await ReviewPage({ params: Promise.resolve({ id: "2" }) }));
+  return html(await ReviewPage({ params: Promise.resolve({ id }) }));
 }
+
+test.each(["abc", "2x", "-1"])("invalid review ID %s skips the database lookup", async id => {
+  expect(await renderReviewEditor(session("editor", "editor"), id)).toContain("Review unavailable");
+  expect(mockReview).not.toHaveBeenCalled();
+  expect(EditReview).not.toHaveBeenCalled();
+});
+
+test("a completed review cannot be reopened by its assigned editor", async () => {
+  const completed = { ...review, completed_at: new Date() };
+  mockReview.mockImplementationOnce(async args => {
+    const { where } = args as { where: { completed_at?: null } };
+    return where.completed_at === null ? null : completed;
+  });
+  expect(await renderReviewEditor(session("editor", "editor"))).toContain("Review unavailable");
+  expect(mockHistory).not.toHaveBeenCalled();
+  expect(EditReview).not.toHaveBeenCalled();
+});
 
 test.each([null, session("owner")])("non-editors cannot load the review editor", async viewer => {
   expect(await renderReviewEditor(viewer)).toContain("Not authorized");

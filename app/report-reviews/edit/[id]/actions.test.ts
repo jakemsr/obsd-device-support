@@ -3,6 +3,9 @@ import { beforeAll, beforeEach, describe, expect, jest, test } from "@jest/globa
 const mockGetCurrentUser = jest.fn<() => Promise<{ role: string; id: string } | null>>();
 const mockReviewUpdate = jest.fn<(args: unknown) => Promise<object>>();
 const mockRefresh = jest.fn();
+const mockRedirect = jest.fn<(url: string, type: string) => never>(() => {
+  throw new Error("NEXT_REDIRECT");
+});
 
 jest.mock("@/lib/check-user-auth", () => ({ getCurrentUser: mockGetCurrentUser }));
 jest.mock("@/lib/prisma", () => ({
@@ -10,6 +13,7 @@ jest.mock("@/lib/prisma", () => ({
   default: { report_reviews: { update: mockReviewUpdate } },
 }));
 jest.mock("next/cache", () => ({ refresh: mockRefresh }));
+jest.mock("next/navigation", () => ({ redirect: mockRedirect, RedirectType: { replace: "replace" } }));
 
 let updateReview: typeof import("./actions").updateReview;
 
@@ -20,7 +24,7 @@ beforeAll(async () => {
 beforeEach(() => {
   jest.clearAllMocks();
   mockGetCurrentUser.mockResolvedValue({ id: "editor-id", role: "editor" });
-  mockReviewUpdate.mockResolvedValue({});
+  mockReviewUpdate.mockResolvedValue({ id: BigInt(123), report_id: BigInt(42), completed_at: null });
 });
 
 function validFormData() {
@@ -39,6 +43,7 @@ describe("updateReview validation", () => {
     });
     expect(mockReviewUpdate).toHaveBeenCalledWith({
       where: { id: BigInt(123), reviewer_id: "editor-id", completed_at: null },
+      select: { id: true, report_id: true, completed_at: true },
       data: {
         notes: "Review notes",
         completed_at: null,
@@ -46,6 +51,7 @@ describe("updateReview validation", () => {
       },
     });
     expect(mockRefresh).toHaveBeenCalledTimes(1);
+    expect(mockRedirect).not.toHaveBeenCalled();
   });
 
   test("a pending status on a saved review becomes under review", async () => {
@@ -57,19 +63,32 @@ describe("updateReview validation", () => {
     });
   });
 
-  test("sets completed_at when the checkbox is checked", async () => {
+  test("redirects a completed review to its saved report without refreshing the editor", async () => {
     const formData = validFormData();
     formData.set("completed", "on");
+    mockReviewUpdate.mockResolvedValueOnce({ id: BigInt(123), report_id: BigInt(42), completed_at: new Date() });
 
-    expect((await updateReview(formData)).ok).toBe(true);
+    await expect(updateReview(formData)).rejects.toThrow("NEXT_REDIRECT");
+    expect(mockRedirect).toHaveBeenCalledWith("/reports/42?completedReview=123", "replace");
+    expect(mockRefresh).not.toHaveBeenCalled();
     expect(mockReviewUpdate).toHaveBeenCalledWith({
       where: { id: BigInt(123), reviewer_id: "editor-id", completed_at: null },
+      select: { id: true, report_id: true, completed_at: true },
       data: {
         notes: "Review notes",
         completed_at: expect.any(Date),
         report: { update: { status: "resolved" } },
       },
     });
+  });
+
+  test("failed completion does not redirect", async () => {
+    const form = validFormData();
+    form.set("completed", "on");
+    mockReviewUpdate.mockRejectedValueOnce(new Error("Save failed"));
+    expect((await updateReview(form)).ok).toBe(false);
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(mockRefresh).not.toHaveBeenCalled();
   });
 
   test.each([

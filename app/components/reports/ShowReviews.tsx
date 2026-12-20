@@ -1,5 +1,6 @@
 import { reviewVerifications } from "@/app/report-reviews/verification-data";
 import ReviewVerifications from "@/app/components/report-reviews/ReviewVerifications";
+import ReviewCompletedToast from "@/app/components/report-reviews/ReviewCompletedToast";
 import type { AuthSession, FullReport } from "@/lib/local-types";
 import StartReviewButton from '@/app/components/report-reviews/StartReviewButton';
 import prisma from "@/lib/prisma";
@@ -62,6 +63,9 @@ const ShowReviews = async ({ report, session, editingReviewId }: ShowReviewsProp
                 {review.created_at.toLocaleString()}</div>
               {review.completed_at && (
                 <>
+                {isEditor && review.reviewer_id === userId && (
+                  <ReviewCompletedToast reviewId={review.id.toString()} />
+                )}
                 <div className="font-bold col-span-1">
                   Completed At:
                 </div>
