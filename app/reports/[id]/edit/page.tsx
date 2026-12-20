@@ -2,7 +2,7 @@ import Link from "next/link";
 import EditReport from "@/app/components/reports/EditReport";
 import { Suspense } from "react";
 import { getSessionPromise } from "@/lib/check-user-auth";
-import { getFullReport } from "@/app/reports/[id]/actions";
+import { getFullReport } from "@/lib/get-full-report";
 import { report_status } from "@/app/generated/prisma/enums";
 
 
@@ -10,7 +10,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
 
   const sessionPromise = getSessionPromise();
-  const reportActionPromise = getFullReport(id);
+  const reportPromise = getFullReport(id);
 
   return (
     <div className="px-4 py-4 sm:px-8">
@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </Link>
       <Suspense fallback={<div>Loading...</div>}>
         <ReportEditor
-          reportActionPromise={reportActionPromise}
+          reportPromise={reportPromise}
           sessionPromise={sessionPromise}
         />
       </Suspense>
@@ -34,12 +34,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 }
 
 interface ReportEditorProps {
-  reportActionPromise: ReturnType<typeof getFullReport>;
+  reportPromise: ReturnType<typeof getFullReport>;
   sessionPromise: ReturnType<typeof getSessionPromise>;
 }
 
-async function ReportEditor({ reportActionPromise, sessionPromise }: ReportEditorProps) {
-  const [reportResult, session] = await Promise.all([reportActionPromise, sessionPromise]);
+async function ReportEditor({ reportPromise, sessionPromise }: ReportEditorProps) {
+  const [reportResult, session] = await Promise.all([reportPromise, sessionPromise]);
 
   if (!session?.user) {
     return <div>You must be logged in to edit a report.</div>;

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { getFullReport } from "./actions";
+import { getFullReport } from "./get-full-report";
 import prisma from "@/lib/prisma";
+
+// Next.js supplies this build-time marker outside Jest.
+jest.mock("server-only", () => ({}), { virtual: true });
 
 jest.mock("@/lib/prisma", () => ({
   __esModule: true,
@@ -46,6 +49,15 @@ describe("getFullReport", () => {
     await expect(getFullReport("1")).resolves.toEqual({
       ok: true,
       data: null,
+    });
+  });
+
+  test("returns a generic error when the query fails", async () => {
+    findUnique.mockRejectedValueOnce(new Error("Database unavailable"));
+
+    await expect(getFullReport("1")).resolves.toEqual({
+      ok: false,
+      error: "Error fetching report",
     });
   });
 });

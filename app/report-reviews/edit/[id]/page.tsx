@@ -6,7 +6,7 @@ import { AuthSession, ReportReview } from "@/lib/local-types";
 import EditReview from "@/app/components/report-reviews/EditReview";
 import ShowReviews from "@/app/components/reports/ShowReviews";
 import { reviewVerifications } from "@/app/report-reviews/verification-data";
-import { getCachedReport } from "@/app/components/reports/getCachedReport";
+import { getFullReport } from "@/lib/get-full-report";
 
 
 export default async function Page({
@@ -75,7 +75,7 @@ async function ReviewEditor({ review, sessionPromise }: {
   if (session?.user.role !== "editor") return null;
   const [verifications, report] = await Promise.all([
     reviewVerifications(review.report_id),
-    getCachedReport(review.report_id.toString()),
+    getFullReport(review.report_id.toString()),
   ]);
   const checks = session.user.id === review.reviewer_id && report.ok && report.data &&
     report.data.user_id !== session.user.id

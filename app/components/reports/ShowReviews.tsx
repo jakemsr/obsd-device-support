@@ -2,7 +2,7 @@ import { reviewVerifications } from "@/app/report-reviews/verification-data";
 import ReviewVerifications from "@/app/components/report-reviews/ReviewVerifications";
 import type { AuthSession, ReportReview } from "@/lib/local-types";
 import StartReviewButton from '@/app/components/report-reviews/StartReviewButton';
-import { getCachedReport } from './getCachedReport';
+import { getFullReport } from "@/lib/get-full-report";
 import { LinkButton } from '@/app/components/Button';
 import { roles } from '@/app/generated/prisma/enums';
 import Link from 'next/link';
@@ -24,7 +24,7 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
 
   const userId = session?.user?.id ?? '';
 
-  const result = await getCachedReport(reportId.toString());
+  const result = await getFullReport(reportId.toString());
   const report = result.ok ? result.data : null;
 
   const addReview = userId !== '' &&
