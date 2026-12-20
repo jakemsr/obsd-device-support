@@ -1,7 +1,7 @@
 'use client'
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FullDeviceInfo, ReportReview } from "@/lib/local-types";
 import { Button, LoadingSpinner } from "@/app/components/Button";
@@ -22,9 +22,8 @@ interface EditReviewProps {
 }
 
 const EditReview = ({ review, verifications, checks }: EditReviewProps) => {
-
   const [matchedDevices, setMatchedDevices] = useState<Map<bigint, FullDeviceInfo[]> | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, startTransition] = useTransition();
   useEffect(() => {
     const fetchMatchedDevices = async () => {
       const reportDevices = await getReportDevices(review.report_id);
@@ -37,17 +36,17 @@ const EditReview = ({ review, verifications, checks }: EditReviewProps) => {
     fetchMatchedDevices();
   }, [review.report_id]);
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    setLoading(true);
-    const result = await updateReview(formData);
-    setLoading(false);
-    if (result.ok) {
-      toast.success(result.data);
-    } else {
-      toast.error(result.error);
-    }
+    startTransition(async () => {
+      const result = await updateReview(formData);
+      if (result.ok) {
+        toast.success(result.data);
+      } else {
+        toast.error(result.error);
+      }
+    });
   };
 
   return (
