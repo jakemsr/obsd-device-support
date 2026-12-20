@@ -1,7 +1,6 @@
 import Link from "next/link";
 import EditReport from "@/app/components/reports/EditReport";
 import { Suspense } from "react";
-import { AuthSession } from "@/lib/local-types";
 import { getSessionPromise } from "@/lib/check-user-auth";
 import { getFullReport } from "@/app/reports/[id]/actions";
 
@@ -9,7 +8,7 @@ import { getFullReport } from "@/app/reports/[id]/actions";
 export default async function Page({ params }: { params: { id: string } }) {
   const { id } = await params;
 
-  const sessionPromise: Promise<AuthSession | null> = getSessionPromise();
+  const sessionPromise = getSessionPromise();
   const reportActionPromise = getFullReport(id);
 
   return (
