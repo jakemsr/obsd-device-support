@@ -1,11 +1,9 @@
 "use client";
 
-import { ChangeEvent, Suspense, use, useEffect, useState } from "react";
+import { ChangeEvent, Suspense, useEffect, useState } from "react";
 import type { ChangeEventHandler } from "react";
 import { toast } from "sonner";
 import type {
-  ActionResult,
-  AuthSession,
   FullReport,
   FullReportedDevice,
   FullDeviceInfo,
@@ -508,14 +506,10 @@ const EditDevices = ({ report }: EditDevicesProps) => {
 
 
 interface EditReportProps {
-  reportActionPromise: Promise<ActionResult<FullReport | null>>;
-  sessionPromise: Promise<AuthSession | null>;
+  report: FullReport;
 }
 
-export default function EditReport({ reportActionPromise, sessionPromise }: EditReportProps) {
-  const reportResult = use(reportActionPromise);
-  const session = use(sessionPromise);
-
+export default function EditReport({ report }: EditReportProps) {
   const statusOptions = Object.values(report_status).map((value) => ({
     value,
     label: value.replace(/_/g, " "),
@@ -550,24 +544,6 @@ export default function EditReport({ reportActionPromise, sessionPromise }: Edit
       setShowWithdrawnMessage(false);
     }
   };
-
-  if (!reportResult.ok) {
-    return <div>{reportResult.error}</div>;
-  }
-
-  const report = reportResult.data;
-
-  if (!report) {
-    return <div>Report not found</div>;
-  }
-
-  if (!session || !session.user || session.user.id !== report.user_id) {
-    return <div>Not authorized to edit this report</div>;
-  }
-
-  if (report.status !== report_status.pending) {
-    return <div>Cannot edit a report with status {report.status.split("_").join(" ")}</div>;
-  }
 
   return (
     <>
