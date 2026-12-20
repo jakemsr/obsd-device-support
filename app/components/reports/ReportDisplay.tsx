@@ -50,7 +50,7 @@ const ReportDisplay = async ({ id, sessionPromise }: ReportDisplayProps) => {
           <div className="font-bold">
             Submitted by:
           </div>
-          <div className="col-span-2">
+          <div className="col-span-2 wrap-anywhere">
            {report.user.email}
           </div>
           <div className="font-bold">

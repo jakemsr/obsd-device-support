@@ -577,9 +577,9 @@ export default function EditReport({ report }: EditReportProps) {
             )}
           </div>
           <div className="font-bold">
-            Reported by:
+            Submitted by:
           </div>
-          <div className="col-span-2">
+          <div className="col-span-2 wrap-anywhere">
             {report.user.email}
           </div>
           <div className="font-bold">
