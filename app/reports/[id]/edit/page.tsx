@@ -5,7 +5,7 @@ import { getSessionPromise } from "@/lib/check-user-auth";
 import { getFullReport } from "@/app/reports/[id]/actions";
 
 
-export default async function Page({ params }: { params: { id: string } }) {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   const sessionPromise = getSessionPromise();
