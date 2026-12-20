@@ -1,9 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import ReportDisplay from "@/app/components/reports/ReportDisplay";
-import ShowReviews from "@/app/components/reports/ShowReviews";
-import prisma from "@/lib/prisma";
-import type { AuthSession, ReportReview } from "@/lib/local-types";
 import { getSessionPromise } from "@/lib/check-user-auth";
 
 
@@ -14,19 +11,7 @@ export default async function Page({
 }) {
 
   const { id } = await params;
-  const reportId = BigInt(id);
-
-  const reviewsPromise: Promise<ReportReview[]> = prisma.report_reviews.findMany({
-    where: {
-      report_id: reportId,
-    },
-    include: {
-      reviewer: true,
-      report: true,
-    },
-  });
-
-  const sessionPromise: Promise<AuthSession | null> = getSessionPromise();
+  const sessionPromise = getSessionPromise();
 
   return (
     <div className="px-4 py-4 sm:px-8">
@@ -46,14 +31,6 @@ export default async function Page({
 
       <Suspense fallback={<div>Loading report...</div>}>
         <ReportDisplay id={id} sessionPromise={sessionPromise} />
-      </Suspense>
-
-      <Suspense fallback={<div>Loading reviews...</div>}>
-        <ShowReviews
-          reviewsPromise={reviewsPromise}
-          sessionPromise={sessionPromise}
-          reportId={reportId}
-        />
       </Suspense>
 
     </div>

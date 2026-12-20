@@ -1,41 +1,38 @@
 import { reviewVerifications } from "@/app/report-reviews/verification-data";
 import ReviewVerifications from "@/app/components/report-reviews/ReviewVerifications";
-import type { AuthSession, ReportReview } from "@/lib/local-types";
+import ReviewCompletedToast from "@/app/components/report-reviews/ReviewCompletedToast";
+import type { AuthSession, FullReport } from "@/lib/local-types";
 import StartReviewButton from '@/app/components/report-reviews/StartReviewButton';
-import { getFullReport } from "@/lib/get-full-report";
+import prisma from "@/lib/prisma";
 import { LinkButton } from '@/app/components/Button';
 import { roles } from '@/app/generated/prisma/enums';
 import Link from 'next/link';
 
 
 interface ShowReviewsProps {
-  reviewsPromise: Promise<ReportReview[]>;
-  sessionPromise: Promise<AuthSession | null>;
-  reportId: bigint;
+  report: FullReport;
+  session: AuthSession;
   editingReviewId?: bigint;
 }
 
-const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingReviewId }: ShowReviewsProps) => {
-
-  const reviews = await reviewsPromise;
+const ShowReviews = async ({ report, session, editingReviewId }: ShowReviewsProps) => {
+  const reportId = report.id;
+  const userId = session.user.id;
+  const isEditor = session.user.role === roles.editor;
+  // EditReview displays its own verification history.
+  const [reviews, history] = await Promise.all([
+    prisma.report_reviews.findMany({
+      where: { report_id: reportId },
+      select: {
+        id: true, reviewer_id: true, created_at: true, completed_at: true, notes: true,
+        reviewer: { select: { email: true } },
+      },
+    }),
+    editingReviewId === undefined ? reviewVerifications(reportId) : [],
+  ]);
   const showReviews = reviews.filter(review => review.id !== editingReviewId);
-
-  const session = await sessionPromise;
-
-  const userId = session?.user?.id ?? '';
-
-  const result = await getFullReport(reportId.toString());
-  const report = result.ok ? result.data : null;
-
-  const addReview = userId !== '' &&
-    !editingReviewId &&
-    session?.user.role === roles.editor &&
-    report && userId !== report.user_id &&
-    reviews.every(review => review.reviewer.id !== userId);
-
-  // EditReview already displays the report's history alongside its check controls.
-  const editing = editingReviewId !== undefined && session?.user.role === roles.editor;
-  const history = report && !editing ? await reviewVerifications(reportId) : [];
+  const addReview = isEditor && editingReviewId === undefined && userId !== report.user_id &&
+    reviews.every(review => review.reviewer_id !== userId);
 
   return (
     <div className="mt-4">
@@ -66,6 +63,9 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
                 {review.created_at.toLocaleString()}</div>
               {review.completed_at && (
                 <>
+                {isEditor && review.reviewer_id === userId && (
+                  <ReviewCompletedToast reviewId={review.id.toString()} />
+                )}
                 <div className="font-bold col-span-1">
                   Completed At:
                 </div>
@@ -80,7 +80,7 @@ const ShowReviews = async ({ reviewsPromise, sessionPromise, reportId, editingRe
               <div className="col-span-2">
                 {review.notes}
               </div>
-              {review.reviewer_id === userId && review.completed_at === null && (
+              {isEditor && review.reviewer_id === userId && review.completed_at === null && (
                 <div className="col-span-3 w-fit mt-2">
                   <Link href={`/report-reviews/edit/${review.id}`}>
                     <LinkButton>

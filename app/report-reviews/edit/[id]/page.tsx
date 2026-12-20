@@ -2,11 +2,11 @@ import ReportDisplay from "@/app/components/reports/ReportDisplay";
 import { Suspense } from "react";
 import prisma from "@/lib/prisma";
 import { getSessionPromise } from "@/lib/check-user-auth";
-import { AuthSession, ReportReview } from "@/lib/local-types";
+import type { AuthSession } from "@/lib/local-types";
 import EditReview from "@/app/components/report-reviews/EditReview";
-import ShowReviews from "@/app/components/reports/ShowReviews";
 import { reviewVerifications } from "@/app/report-reviews/verification-data";
 import { getFullReport } from "@/lib/get-full-report";
+import { numericId } from "@/lib/zod-helpers";
 
 
 export default async function Page({
@@ -17,67 +17,44 @@ export default async function Page({
 
   const { id } = await params;
 
-  const review: ReportReview | null = await prisma.report_reviews.findUnique({
-    where: { id: BigInt(id) },
-    include: {
-      report: true,
-      reviewer: true,
-    }
-  });
-
-  if (!review) {
-    return <div>Report Review not found</div>;
-  }
-
-  const sessionPromise: Promise<AuthSession | null> = getSessionPromise();
-
-  const reviewsPromise: Promise<ReportReview[]> = prisma.report_reviews.findMany({
-    where: { report_id: BigInt(review.report_id) },
-    include: {
-      report: true,
-      reviewer: true,
-    },
-  });
-
   return (
     <div className="px-4">
       <div className="mb-4 text-2xl font-bold text-center">
         <h1>Edit Report Review</h1>
       </div>
-      <Suspense fallback={<div>Loading Report...</div>}>
-        <ReportDisplay id={String(review.report_id)} sessionPromise={sessionPromise} />
+      <Suspense fallback={<div>Loading review editor...</div>}>
+        <ReviewEditor id={id} sessionPromise={getSessionPromise()} />
       </Suspense>
-
-      <Suspense fallback={<div className="px-4 mt-2">Loading reviews...</div>}>
-        <ShowReviews
-          reviewsPromise={reviewsPromise}
-          sessionPromise={sessionPromise}
-          reportId={review.report_id}
-          editingReviewId={review.completed_at === null ? review.id : undefined}
-        />
-      </Suspense>
-
-      {review.completed_at === null && (
-        <Suspense fallback={<div>Loading review editor...</div>}>
-          <ReviewEditor review={review} sessionPromise={sessionPromise} />
-        </Suspense>
-      )}
     </div>
   );
-
 }
 
-async function ReviewEditor({ review, sessionPromise }: {
-  review: ReportReview;
+async function ReviewEditor({ id, sessionPromise }: {
+  id: string;
   sessionPromise: Promise<AuthSession | null>;
 }) {
   const session = await sessionPromise;
-  if (session?.user.role !== "editor") return null;
+  if (session?.user.role !== "editor") {
+    return <div>Not authorized to edit this review</div>;
+  }
+
+  const reviewId = numericId.safeParse(id);
+  if (!reviewId.success) return <div>Review unavailable for editing</div>;
+
+  const review = await prisma.report_reviews.findUnique({
+    where: { id: BigInt(reviewId.data), reviewer_id: session.user.id, completed_at: null },
+    select: {
+      id: true, report_id: true, notes: true, completed_at: true,
+      report: { select: { status: true } },
+    },
+  });
+  if (!review) return <div>Review unavailable for editing</div>;
+
   const [verifications, report] = await Promise.all([
     reviewVerifications(review.report_id),
     getFullReport(review.report_id.toString()),
   ]);
-  const checks = session.user.id === review.reviewer_id && report.ok && report.data &&
+  const checks = report.ok && report.data &&
     report.data.user_id !== session.user.id
     ? report.data.reported_devices.flatMap(device =>
         device.reported_other_device_names.map(name => ({
@@ -87,5 +64,14 @@ async function ReviewEditor({ review, sessionPromise }: {
         }))
       )
     : [];
-  return <EditReview review={review} verifications={verifications} checks={checks} />;
+  return (
+    <>
+      <ReportDisplay
+        id={String(review.report_id)}
+        sessionPromise={sessionPromise}
+        editingReviewId={review.id}
+      />
+      <EditReview review={review} verifications={verifications} checks={checks} />
+    </>
+  );
 }
