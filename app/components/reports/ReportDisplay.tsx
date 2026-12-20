@@ -5,15 +5,17 @@ import { Suspense } from "react";
 import { getFullReport } from "@/lib/get-full-report";
 import SourceDisplay from "@/app/components/reports/SourceDisplay";
 import ShowReportDevices from "@/app/components/reports/ShowReportDevices";
+import ShowReviews from "./ShowReviews";
 import { AuthSession } from "@/lib/local-types";
 
 
 interface ReportDisplayProps {
   id: string;
   sessionPromise: Promise<AuthSession | null>;
+  editingReviewId?: bigint;
 }
 
-const ReportDisplay = async ({ id, sessionPromise }: ReportDisplayProps) => {
+const ReportDisplay = async ({ id, sessionPromise, editingReviewId }: ReportDisplayProps) => {
 
   const result = await getFullReport(id);
 
@@ -123,6 +125,9 @@ const ReportDisplay = async ({ id, sessionPromise }: ReportDisplayProps) => {
         <ShowReportDevices report={report} />
       </Suspense>
 
+      <Suspense fallback={<div>Loading reviews...</div>}>
+        <ShowReviews report={report} session={session} editingReviewId={editingReviewId} />
+      </Suspense>
     </div>
   )
 }

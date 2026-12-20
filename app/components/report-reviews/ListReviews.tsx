@@ -6,7 +6,10 @@ import type { ReportReview } from "@/lib/local-types";
 
 
 interface ListReviewsProps {
-  reviewsPromise: Promise<ReportReview[]>;
+  reviewsPromise: Promise<Array<
+    Pick<ReportReview, "id" | "report_id" | "notes" | "created_at" | "completed_at"> &
+    { reviewer: Pick<ReportReview["reviewer"], "email"> }
+  >>;
 }
 
 const ListReviews = ({ reviewsPromise }: ListReviewsProps) => {
@@ -57,10 +60,10 @@ const ListReviews = ({ reviewsPromise }: ListReviewsProps) => {
             >
               <div>
                 <Link
-                  href={`/reports/${review.report.id}`}
+                  href={`/reports/${review.report_id}`}
                   className="text-link hover:underline"
                 >
-                  Report ID: {review.report.id}
+                  Report ID: {review.report_id}
                 </Link>
               </div>
               <div>

@@ -1,16 +1,19 @@
 import { Suspense } from "react";
 import prisma from "@/lib/prisma";
 import ListReviews from "@/app/components/report-reviews/ListReviews";
-import type { ReportReview } from "@/lib/local-types";
+import { getCurrentUser } from "@/lib/check-user-auth";
 
 
-export default function Page() {
+export default async function Page() {
+  const user = await getCurrentUser();
+  if (!user) return <div>You must be logged in to view reviews.</div>;
 
-  const reviewsPromise: Promise<ReportReview[]> = prisma.report_reviews.findMany({
-    include: {
-      report: true,
-      reviewer: true,
-    }
+  const reviewsPromise = prisma.report_reviews.findMany({
+    where: user.role === "editor" ? {} : { report: { user_id: user.id } },
+    select: {
+      id: true, report_id: true, notes: true, created_at: true, completed_at: true,
+      reviewer: { select: { email: true } },
+    },
   });
 
   return (

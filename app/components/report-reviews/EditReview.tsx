@@ -14,7 +14,9 @@ import type { NameCheck } from "./DeviceNameCheck";
 
 
 interface EditReviewProps {
-  review: ReportReview;
+  review: Pick<ReportReview, "id" | "report_id" | "notes" | "completed_at"> & {
+    report: Pick<ReportReview["report"], "status">;
+  };
   checks: NameCheck[];
   verifications: Awaited<ReturnType<typeof reviewVerifications>>;
 }
