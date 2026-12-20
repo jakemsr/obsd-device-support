@@ -6,6 +6,7 @@ import type { AuthSession } from "@/lib/local-types";
 import EditReview from "@/app/components/report-reviews/EditReview";
 import { reviewVerifications } from "@/app/report-reviews/verification-data";
 import { getFullReport } from "@/lib/get-full-report";
+import { numericId } from "@/lib/zod-helpers";
 
 
 export default async function Page({
@@ -37,8 +38,11 @@ async function ReviewEditor({ id, sessionPromise }: {
     return <div>Not authorized to edit this review</div>;
   }
 
+  const reviewId = numericId.safeParse(id);
+  if (!reviewId.success) return <div>Review unavailable for editing</div>;
+
   const review = await prisma.report_reviews.findUnique({
-    where: { id: BigInt(id), reviewer_id: session.user.id, completed_at: null },
+    where: { id: BigInt(reviewId.data), reviewer_id: session.user.id, completed_at: null },
     select: {
       id: true, report_id: true, notes: true, completed_at: true,
       report: { select: { status: true } },
