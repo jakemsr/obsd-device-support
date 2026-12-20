@@ -14,6 +14,7 @@ export default async function Page({ params }: { params: { id: string } }) {
       id: BigInt(id),
     },
     include: {
+      user: { select: { email: true } },
       sources: {
         where: { report_element_status: 'current' },
         include: {

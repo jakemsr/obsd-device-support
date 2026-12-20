@@ -48,6 +48,12 @@ const ReportDisplay = async ({ id, sessionPromise }: ReportDisplayProps) => {
            {report.status.split("_").join(" ")}
           </div>
           <div className="font-bold">
+            Submitted by:
+          </div>
+          <div className="col-span-2">
+           {report.user.email}
+          </div>
+          <div className="font-bold">
             Created At:
           </div>
           <div className="col-span-2">

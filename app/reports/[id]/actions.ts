@@ -12,6 +12,7 @@ export async function getFullReport(reportId: string): Promise<ActionResult<Full
         id: BigInt(reportId),
       },
       include: {
+        user: { select: { email: true } },
         sources: {
           where: {
             report_element_status: "current",
