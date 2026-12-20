@@ -2,7 +2,7 @@ import Link from "next/link";
 import { report_status } from "@/app/generated/prisma/enums";
 import { LinkButton } from "@/app/components/Button";
 import { Suspense } from "react";
-import { getCachedReport } from "./getCachedReport";
+import { getFullReport } from "@/lib/get-full-report";
 import SourceDisplay from "@/app/components/reports/SourceDisplay";
 import ShowReportDevices from "@/app/components/reports/ShowReportDevices";
 import { AuthSession } from "@/lib/local-types";
@@ -15,7 +15,7 @@ interface ReportDisplayProps {
 
 const ReportDisplay = async ({ id, sessionPromise }: ReportDisplayProps) => {
 
-  const result = await getCachedReport(id);
+  const result = await getFullReport(id);
 
   if (!result.ok) {
     return <div>{result.error}</div>;
@@ -46,6 +46,12 @@ const ReportDisplay = async ({ id, sessionPromise }: ReportDisplayProps) => {
           </div>
           <div className="col-span-2">
            {report.status.split("_").join(" ")}
+          </div>
+          <div className="font-bold">
+            Submitted by:
+          </div>
+          <div className="col-span-2 wrap-anywhere">
+           {report.user.email}
           </div>
           <div className="font-bold">
             Created At:

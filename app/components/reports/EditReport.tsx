@@ -1,9 +1,14 @@
 "use client";
 
-import { ChangeEvent, Suspense, use, useEffect, useState } from "react";
+import { ChangeEvent, Suspense, useEffect, useState } from "react";
 import type { ChangeEventHandler } from "react";
 import { toast } from "sonner";
-import type { AuthSession, FullReport, FullReportedDevice, FullDeviceInfo, SourceWithReports } from "@/lib/local-types";
+import type {
+  FullReport,
+  FullReportedDevice,
+  FullDeviceInfo,
+  SourceWithReports
+} from "@/lib/local-types";
 import { report_status, source_type, support_type } from "@/app/generated/prisma/enums";
 import { Button, LoadingSpinner } from "@/app/components/Button";
 import { getMatchedDevices } from '@/app/reports/[id]/actions';
@@ -501,14 +506,10 @@ const EditDevices = ({ report }: EditDevicesProps) => {
 
 
 interface EditReportProps {
-  reportPromise: Promise<FullReport | null>;
-  sessionPromise: Promise<AuthSession | null>;
+  report: FullReport;
 }
 
-export default function EditReport({ reportPromise, sessionPromise }: EditReportProps) {
-  const report = use(reportPromise);
-  const session = use(sessionPromise);
-
+export default function EditReport({ report }: EditReportProps) {
   const statusOptions = Object.values(report_status).map((value) => ({
     value,
     label: value.replace(/_/g, " "),
@@ -544,18 +545,6 @@ export default function EditReport({ reportPromise, sessionPromise }: EditReport
     }
   };
 
-  if (!report) {
-    return <div>Report not found</div>;
-  }
-
-  if (!session || !session.user || session.user.id !== report.user_id) {
-    return <div>Not authorized to edit this report</div>;
-  }
-
-  if (report.status !== report_status.pending) {
-    return <div>Cannot edit a report with status {report.status.split("_").join(" ")}</div>;
-  }
-
   return (
     <>
       <form onSubmit={handleSubmit}>
@@ -586,6 +575,12 @@ export default function EditReport({ reportPromise, sessionPromise }: EditReport
                 />
               </div>
             )}
+          </div>
+          <div className="font-bold">
+            Submitted by:
+          </div>
+          <div className="col-span-2 wrap-anywhere">
+            {report.user.email}
           </div>
           <div className="font-bold">
             Created At:

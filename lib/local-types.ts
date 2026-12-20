@@ -50,6 +50,7 @@ export type ReportWithRelations = Prisma.reportsGetPayload<{
 
 export type FullReport = Prisma.reportsGetPayload<{
   include: {
+    user: { select: { email: true } };
     sources: {
       include: {
         hwinspect_report: true;
